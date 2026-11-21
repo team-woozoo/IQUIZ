@@ -100,6 +100,7 @@ class _ReviewSession extends HookConsumerWidget {
       explanation: item.explanation,
       sourceQuote: item.sourceQuote,
       sourcePageNo: item.sourcePageNo,
+      totalPageCount: item.totalPageCount,
       options: item.options,
     );
     final checked = selected.value != null;

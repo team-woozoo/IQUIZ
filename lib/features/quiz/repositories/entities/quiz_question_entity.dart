@@ -11,6 +11,7 @@ final class QuizQuestionEntity {
     required this.explanation,
     required this.sourceQuote,
     required this.sourcePageNo,
+    required this.totalPageCount,
     required this.options,
     this.cognitiveType,
   });
@@ -40,6 +41,7 @@ final class QuizQuestionEntity {
       explanation: model.explanation,
       sourceQuote: model.sourceQuote,
       sourcePageNo: model.sourcePageNo,
+      totalPageCount: model.totalPageCount,
       options: List.unmodifiable(options.map(QuizOptionEntity.fromModel)),
     );
   }
@@ -50,6 +52,7 @@ final class QuizQuestionEntity {
   final String explanation;
   final String sourceQuote;
   final int? sourcePageNo;
+  final int totalPageCount;
   final List<QuizOptionEntity> options;
   final CognitiveType? cognitiveType;
 

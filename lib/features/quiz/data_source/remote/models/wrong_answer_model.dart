@@ -24,6 +24,7 @@ class WrongAnswerModel {
     required this.explanation,
     required this.sourceQuote,
     required this.sourcePageNo,
+    required this.totalPageCount,
     required this.options,
     required this.wrongCount,
     required this.lastWrongAt,
@@ -45,6 +46,8 @@ class WrongAnswerModel {
   final String sourceQuote;
 
   final int? sourcePageNo;
+
+  final int totalPageCount;
 
   final List<QuizOptionModel> options;
 

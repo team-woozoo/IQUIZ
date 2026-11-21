@@ -19,6 +19,7 @@ final class WrongAnswerEntity {
     required this.explanation,
     required this.sourceQuote,
     required this.sourcePageNo,
+    required this.totalPageCount,
     required this.options,
     required this.wrongCount,
     required this.lastWrongAt,
@@ -68,6 +69,7 @@ final class WrongAnswerEntity {
       explanation: model.explanation,
       sourceQuote: model.sourceQuote,
       sourcePageNo: model.sourcePageNo,
+      totalPageCount: model.totalPageCount,
       options: List.unmodifiable(
         orderedOptions.map(QuizOptionEntity.fromModel),
       ),
@@ -87,6 +89,7 @@ final class WrongAnswerEntity {
   final String explanation;
   final String sourceQuote;
   final int? sourcePageNo;
+  final int totalPageCount;
   final List<QuizOptionEntity> options;
   final int wrongCount;
   final DateTime lastWrongAt;

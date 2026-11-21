@@ -20,6 +20,7 @@ class QuizQuestionModel {
     required this.explanation,
     required this.sourceQuote,
     required this.sourcePageNo,
+    required this.totalPageCount,
     required this.options,
   });
 
@@ -35,6 +36,8 @@ class QuizQuestionModel {
   final String sourceQuote;
 
   final int? sourcePageNo;
+
+  final int totalPageCount;
   final List<QuizOptionModel> options;
 
   Map<String, Object?> toJson() => _$QuizQuestionModelToJson(this);
