@@ -44,7 +44,7 @@ final class QuizGenerationState {
             DioExceptionType.connectionError,
       ) =>
         '네트워크 연결을 확인하고 다시 시도해 주세요.',
-      _ => '퀴즈 생성에 실패했어요. 잠시 후 다시 시도해 주세요.',
+      _ => '퀴즈 생성에 실패했습니다. 다시 시도해 주세요.',
     },
   };
 

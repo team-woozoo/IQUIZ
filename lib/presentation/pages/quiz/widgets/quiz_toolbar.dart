@@ -14,20 +14,21 @@ class QuizToolbar extends StatelessWidget implements PreferredSizeWidget {
   final int? current;
   final int? total;
 
+  static const _height = 56.0;
+
   @override
-  Size get preferredSize => const Size.fromHeight(56);
+  Size get preferredSize => const Size.fromHeight(_height);
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: 56,
+    height: _height,
     child: Stack(
       alignment: Alignment.center,
       children: [
         Align(
           alignment: Alignment.centerLeft,
-          child: SizedBox(
-            width: 56,
-            height: 56,
+          child: SizedBox.square(
+            dimension: _height,
             child: IconButton(
               tooltip: '뒤로가기',
               onPressed: onBack,
@@ -35,7 +36,7 @@ class QuizToolbar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
         ),
-        if (current != null && total != null)
+        if ((current, total) case (final current?, final total?))
           Semantics(
             label: '$total문제 중 $current번째 문제',
             child: Text.rich(

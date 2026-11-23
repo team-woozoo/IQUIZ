@@ -2,7 +2,6 @@ name: iquiz
 description: "PDF 학습 자료로 퀴즈를 만들고 학습 결과를 관리하는 앱"
 publish_to: 'none'
 version: 0.0.1+5
-
 environment:
   sdk: '>=3.13.5 <4.0.0'
 dependencies:
@@ -22,6 +21,7 @@ dependencies:
   flutter_hooks: ^0.21.3+1
   json_annotation: ^4.12.0
   lottie: ^3.3.2
+  flutter_animate: ^4.5.2
   flutter_svg: ^2.3.0
   gap: ^3.0.1
   inspire_blur: ^0.4.1

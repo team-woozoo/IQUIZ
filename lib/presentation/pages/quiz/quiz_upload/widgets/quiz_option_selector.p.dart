@@ -1,5 +1,31 @@
 part of '../quiz_upload_page.dart';
 
+extension _QuizFormatLabel on QuizFormat {
+  String get uploadLabel => switch (this) {
+    QuizFormat.multipleChoice => '객관식 4지선다',
+    QuizFormat.ox => 'OX 퀴즈',
+  };
+
+  String get description => switch (this) {
+    QuizFormat.multipleChoice => '표준 개념 검증 및 계산형 문항을 생성해요',
+    QuizFormat.ox => '핵심 명제 및 오개념 판별 훈련을 해요',
+  };
+}
+
+extension _QuizDifficultyLabel on QuizDifficulty {
+  String get uploadLabel => switch (this) {
+    QuizDifficulty.easy => '쉬움',
+    QuizDifficulty.normal => '보통',
+    QuizDifficulty.hard => '어려움',
+  };
+
+  String get description => switch (this) {
+    QuizDifficulty.easy => '표준 개념 검증 및 계산형 문항을 생성해요',
+    QuizDifficulty.normal => 'Bloom 인지 수준 및 실제 중간, 기말 대학 시험 변형 문제 위주로 출제돼요',
+    QuizDifficulty.hard => '핵심 프로토콜 키워드 능동 회상을 해요',
+  };
+}
+
 class _QuizFormatSelector extends HookWidget {
   const _QuizFormatSelector({required this.initial, required this.onConfirm});
   final QuizFormat initial;
@@ -12,19 +38,14 @@ class _QuizFormatSelector extends HookWidget {
       title: '문제 유형 선택',
       onConfirm: () => onConfirm(selected.value),
       children: [
-        _UploadChoice(
-          title: '객관식 4지선다',
-          description: '표준 개념 검증 및 계산형 문항을 생성해요',
-          defaultValue: true,
-          selected: selected.value == QuizFormat.multipleChoice,
-          onTap: () => selected.value = QuizFormat.multipleChoice,
-        ),
-        _UploadChoice(
-          title: 'OX 퀴즈',
-          description: '핵심 명제 및 오개념 판별 훈련을 해요',
-          selected: selected.value == QuizFormat.ox,
-          onTap: () => selected.value = QuizFormat.ox,
-        ),
+        for (final format in QuizFormat.values)
+          _UploadChoice(
+            title: format.uploadLabel,
+            description: format.description,
+            isDefault: format == QuizUploadState.defaultFormat,
+            selected: selected.value == format,
+            onTap: () => selected.value = format,
+          ),
         const _UploadChoice(
           title: '빈칸 채우기',
           description: '핵심 프로토콜 키워드 능동 회상을 해요',
@@ -51,25 +72,14 @@ class _QuizDifficultySelector extends HookWidget {
       title: '문제 난이도 선택',
       onConfirm: () => onConfirm(selected.value),
       children: [
-        _UploadChoice(
-          title: '쉬움',
-          description: '표준 개념 검증 및 계산형 문항을 생성해요',
-          selected: selected.value == QuizDifficulty.easy,
-          onTap: () => selected.value = QuizDifficulty.easy,
-        ),
-        _UploadChoice(
-          title: '보통',
-          description: 'Bloom 인지 수준 및 실제 중간, 기말 대학 시험 변형 문제 위주로 출제돼요',
-          defaultValue: true,
-          selected: selected.value == QuizDifficulty.normal,
-          onTap: () => selected.value = QuizDifficulty.normal,
-        ),
-        _UploadChoice(
-          title: '어려움',
-          description: '핵심 프로토콜 키워드 능동 회상을 해요',
-          selected: selected.value == QuizDifficulty.hard,
-          onTap: () => selected.value = QuizDifficulty.hard,
-        ),
+        for (final difficulty in QuizDifficulty.values)
+          _UploadChoice(
+            title: difficulty.uploadLabel,
+            description: difficulty.description,
+            isDefault: difficulty == QuizUploadState.defaultDifficulty,
+            selected: selected.value == difficulty,
+            onTap: () => selected.value = difficulty,
+          ),
       ],
     );
   }
@@ -110,13 +120,13 @@ class _UploadChoice extends StatelessWidget {
     required this.description,
     required this.selected,
     required this.onTap,
-    this.defaultValue = false,
+    this.isDefault = false,
   });
   final String title;
   final String description;
   final bool selected;
   final VoidCallback? onTap;
-  final bool defaultValue;
+  final bool isDefault;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -147,7 +157,7 @@ class _UploadChoice extends StatelessWidget {
                                 : AppColor.dark,
                           ),
                         ),
-                        if (defaultValue)
+                        if (isDefault)
                           Text(
                             '기본값',
                             style: AppTextStyle.reqular(

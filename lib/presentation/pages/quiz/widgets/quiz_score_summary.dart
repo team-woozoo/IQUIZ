@@ -24,13 +24,11 @@ class QuizScoreSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final counts = [total, correct, wrong, unanswered];
-    const labels = ['문제', '정답', '오답', '미풀이'];
-    const colors = [
-      AppColor.dark,
-      AppColor.success,
-      AppColor.danger,
-      AppColor.secondaryText,
+    final counts = [
+      (total, '문제', AppColor.dark),
+      (correct, '정답', AppColor.success),
+      (wrong, '오답', AppColor.danger),
+      (unanswered, '미풀이', AppColor.secondaryText),
     ];
     return ColoredBox(
       color: AppColor.surfaceSubtle,
@@ -38,7 +36,7 @@ class QuizScoreSummary extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
         child: Row(
           children: [
-            for (var index = 0; index < counts.length; index++) ...[
+            for (final (index, (count, label, color)) in counts.indexed) ...[
               if (index != 0)
                 Container(
                   width: 1,
@@ -55,14 +53,14 @@ class QuizScoreSummary extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        '${counts[index]}',
+                        '$count',
                         key: ValueKey('${countKeyPrefix}_$index'),
                         style: (countTextStyle ?? AppTextStyle.medium(28, 39.2))
-                            .copyWith(color: colors[index]),
+                            .copyWith(color: color),
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        labels[index],
+                        label,
                         style: AppTextStyle.reqular(
                           14,
                           19.6,

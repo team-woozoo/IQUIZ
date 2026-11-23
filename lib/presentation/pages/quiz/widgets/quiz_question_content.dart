@@ -26,6 +26,7 @@ class QuizQuestionContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isOx = format == QuizFormat.ox;
     final options = [
       for (final (index, option) in question.options.indexed)
         _QuizOption(
@@ -33,7 +34,7 @@ class QuizQuestionContent extends StatelessWidget {
           option: option,
           selected: selected == option.optionId,
           checked: checked,
-          ox: format == QuizFormat.ox,
+          ox: isOx,
           onTap: () => onSelect(option.optionId),
         ),
     ];
@@ -52,20 +53,16 @@ class QuizQuestionContent extends StatelessWidget {
         ],
         Text(question.content, style: AppTextStyle.medium(20, 28)),
         const SizedBox(height: 31),
-        if (format == QuizFormat.ox)
+        if (isOx)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0; index < options.length; index++) ...[
-                if (index != 0) const SizedBox(width: 12),
-                Expanded(child: options[index]),
-              ],
-            ],
+            spacing: 12,
+            children: [for (final option in options) Expanded(child: option)],
           )
         else
-          for (var index = 0; index < options.length; index++) ...[
+          for (final (index, option) in options.indexed) ...[
             if (index != 0) const SizedBox(height: 12),
-            options[index],
+            option,
           ],
       ],
     );

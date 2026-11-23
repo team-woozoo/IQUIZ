@@ -1,63 +1,48 @@
 part of '../quiz_upload_page.dart';
 
-enum _QuizGenerationMode {
-  pdf,
-  material,
-  concept;
-
+extension _QuizUploadSourceLabel on QuizUploadSource {
   String get actionLabel => switch (this) {
-    pdf => '업로드',
-    material => '문제 생성',
-    concept => '약점 문제 5개 생성',
+    QuizUploadSource.pdf => '업로드',
+    QuizUploadSource.material => '문제 생성',
+    QuizUploadSource.concept => '약점 문제 5개 생성',
   };
 
   String get sectionTitle => switch (this) {
-    pdf => '파일 업로드',
-    material => '학습 자료',
-    concept => '복습할 개념',
+    QuizUploadSource.pdf => '파일 업로드',
+    QuizUploadSource.material => '학습 자료',
+    QuizUploadSource.concept => '복습할 개념',
   };
 }
 
-class _QuizGenerationOptions extends StatelessWidget with QuizUploadState {
+class _QuizGenerationOptions extends StatelessWidget {
   const _QuizGenerationOptions({
     required this.form,
-    required this.busy,
+    required this.argument,
     required this.onSelectPdf,
     required this.onOpen,
     required this.onUpload,
-    this.materialId,
-    this.materialTitle,
-    this.conceptId,
-    this.conceptName,
   });
   final QuizUploadFormState form;
-  final int? materialId;
-  final String? materialTitle;
-  final int? conceptId;
-  final String? conceptName;
-  final bool busy;
+  final QuizUploadRouteArg argument;
   final VoidCallback onSelectPdf;
   final ValueChanged<_UploadScreen> onOpen;
   final VoidCallback onUpload;
 
   @override
   Widget build(BuildContext context) {
-    final mode = switch ((conceptId, materialId)) {
-      (int(), _) => _QuizGenerationMode.concept,
-      (_, int()) => _QuizGenerationMode.material,
-      _ => _QuizGenerationMode.pdf,
-    };
-    final canChooseFile = mode == _QuizGenerationMode.pdf;
+    final source = argument.source;
+    final canChooseFile = source == QuizUploadSource.pdf;
+    final isConcept = source == QuizUploadSource.concept;
+    final selectingFile = form.selectingFile.value;
     final pdf = form.selectedPdf.value;
     final hasSource = !canChooseFile || pdf != null;
-    final difficulty = difficultyLabel(form.difficulty.value);
-    final format = formatLabel(form.format.value);
-    final count = form.questionCount.value;
+    final difficulty = form.difficulty.value;
+    final format = form.format.value;
     final pages = form.pages.value;
     return _UploadActionLayout(
       action: _UploadBottomAction(
-        label: mode.actionLabel,
-        onPressed: hasSource && !busy ? onUpload : null,
+        label: source.actionLabel,
+        onPressed: hasSource && !selectingFile ? onUpload : null,
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
@@ -68,26 +53,24 @@ class _QuizGenerationOptions extends StatelessWidget with QuizUploadState {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _QuizGenerationHeader(
-              title: mode == _QuizGenerationMode.concept ? '약점 문제 생성' : '문제 생성',
-              subtitle: mode == _QuizGenerationMode.concept
-                  ? '선택한 개념으로 문제 5개를 만들어요'
-                  : '맞춤 문제를 생성해보세요',
+              title: isConcept ? '약점 문제 생성' : '문제 생성',
+              subtitle: isConcept ? '선택한 개념으로 문제 5개를 만들어요' : '맞춤 문제를 생성해보세요',
             ),
             const SizedBox(height: 31),
-            _SettingsSectionTitle(mode.sectionTitle),
+            _SettingsSectionTitle(source.sectionTitle),
             const SizedBox(height: 12),
             _UploadSettingRow(
               key: const ValueKey('upload_file'),
-              title: _sourceTitle(mode, pdf),
-              subtitle: switch (mode) {
-                _QuizGenerationMode.concept => '이 개념이 나온 페이지로 문제를 생성해요',
-                _QuizGenerationMode.material => '현재 자료로 문제를 생성해요',
-                _QuizGenerationMode.pdf =>
-                  pdf == null ? '파일을 업로드해주세요' : selectedDate(pdf.selectedAt),
+              title: _sourceTitle(source, pdf),
+              subtitle: switch (source) {
+                QuizUploadSource.concept => '이 개념이 나온 페이지로 문제를 생성해요',
+                QuizUploadSource.material => '현재 자료로 문제를 생성해요',
+                QuizUploadSource.pdf =>
+                  pdf == null ? '파일을 업로드해주세요' : _selectedDate(pdf.selectedAt),
               },
-              pdf: mode != _QuizGenerationMode.concept,
+              showPdfIcon: !isConcept,
               showChevron: canChooseFile,
-              onTap: canChooseFile && !busy ? onSelectPdf : null,
+              onTap: canChooseFile && !selectingFile ? onSelectPdf : null,
             ),
             const SizedBox(height: 31),
             const _SettingsSectionTitle('문제 설정'),
@@ -95,30 +78,32 @@ class _QuizGenerationOptions extends StatelessWidget with QuizUploadState {
             _UploadSettingRow(
               key: const ValueKey('upload_format'),
               title: '문제 유형',
-              subtitle:
-                  format +
-                  (form.format.value == QuizFormat.multipleChoice
-                      ? ' (기본값)'
-                      : ''),
-              onTap: busy ? null : () => onOpen(_UploadScreen.format),
+              subtitle: _optionLabel(
+                format.uploadLabel,
+                isDefault: format == QuizUploadState.defaultFormat,
+              ),
+              onTap: selectingFile ? null : () => onOpen(_UploadScreen.format),
             ),
             _UploadSettingRow(
               key: const ValueKey('upload_difficulty'),
               title: '난이도',
-              subtitle:
-                  difficulty +
-                  (form.difficulty.value == QuizDifficulty.normal
-                      ? ' (기본값)'
-                      : ''),
-              onTap: busy ? null : () => onOpen(_UploadScreen.difficulty),
+              subtitle: _optionLabel(
+                difficulty.uploadLabel,
+                isDefault: difficulty == QuizUploadState.defaultDifficulty,
+              ),
+              onTap: selectingFile
+                  ? null
+                  : () => onOpen(_UploadScreen.difficulty),
             ),
             if (canChooseFile)
               _UploadSettingRow(
                 key: const ValueKey('upload_count'),
                 title: '문제 수',
-                subtitle:
-                    '$count개${count == 10 ? ' (기본값)' : ''}${pages == null ? '' : ' · ${pages.length}페이지 선택'}',
-                onTap: busy ? null : () => onOpen(_UploadScreen.scope),
+                subtitle: [
+                  '${QuizUploadState.defaultQuestionCount}개 (기본값)',
+                  if (pages != null) '${pages.length}페이지 선택',
+                ].join(' · '),
+                onTap: selectingFile ? null : () => onOpen(_UploadScreen.scope),
               ),
           ],
         ),
@@ -126,16 +111,30 @@ class _QuizGenerationOptions extends StatelessWidget with QuizUploadState {
     );
   }
 
-  String _sourceTitle(_QuizGenerationMode mode, SelectedQuizPdf? pdf) =>
-      switch (mode) {
-        _QuizGenerationMode.concept => conceptName ?? '약한 개념',
-        _QuizGenerationMode.material => materialTitle ?? '학습 자료',
-        _QuizGenerationMode.pdf => switch ((form.selectingFile.value, pdf)) {
+  String _sourceTitle(QuizUploadSource source, SelectedQuizPdf? pdf) =>
+      switch (source) {
+        QuizUploadSource.concept => argument.conceptName ?? '약한 개념',
+        QuizUploadSource.material => argument.materialTitle ?? '학습 자료',
+        QuizUploadSource.pdf => switch ((form.selectingFile.value, pdf)) {
           (true, _) => 'PDF 선택 중...',
-          (_, final file?) => pdfTitle(file),
+          (_, final file?) => _pdfTitle(file.fileName),
           _ => '파일을 업로드해주세요',
         },
       };
+
+  String _pdfTitle(String fileName) => fileName.toLowerCase().endsWith('.pdf')
+      ? fileName.substring(0, fileName.length - 4)
+      : fileName;
+
+  String _optionLabel(String label, {required bool isDefault}) =>
+      isDefault ? '$label (기본값)' : label;
+
+  String _selectedDate(DateTime date) {
+    final day = DateFormat('M월 d일').format(date);
+    final period = date.hour < 12 ? '오전' : '오후';
+    final time = DateFormat('h:mm').format(date);
+    return '$day $period $time';
+  }
 }
 
 class _SettingsSectionTitle extends StatelessWidget {
@@ -154,13 +153,13 @@ class _UploadSettingRow extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
-    this.pdf = false,
+    this.showPdfIcon = false,
     this.showChevron = true,
   });
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
-  final bool pdf;
+  final bool showPdfIcon;
   final bool showChevron;
 
   @override
@@ -172,7 +171,7 @@ class _UploadSettingRow extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            if (pdf) ...[
+            if (showPdfIcon) ...[
               Container(
                 width: 44,
                 height: 44,

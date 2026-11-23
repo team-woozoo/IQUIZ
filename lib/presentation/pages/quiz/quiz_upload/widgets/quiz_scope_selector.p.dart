@@ -3,27 +3,23 @@ part of '../quiz_upload_page.dart';
 class _QuizScopeSelector extends HookConsumerWidget {
   const _QuizScopeSelector({
     required this.pdf,
-    required this.count,
     required this.pages,
     required this.onConfirm,
   });
   final SelectedQuizPdf? pdf;
-  final int count;
   final Set<int>? pages;
-  final void Function(int, Set<int>?) onConfirm;
+  final ValueChanged<Set<int>?> onConfirm;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selectedCount = useState(count);
-    final selectedPages = useState<Set<int>?>(
-      pages == null ? null : Set.of(pages!),
-    );
+    final selectedPages = useState<Set<int>?>(pages?.toSet());
+    final selectedPdf = pdf;
     final attempt = useState(0);
     final future = useMemoized(
-      () => pdf == null
+      () => selectedPdf == null
           ? null
-          : ref.read(quizPdfPreviewProvider).open(pdf!.bytes),
-      [pdf, attempt.value],
+          : ref.read(quizPdfPreviewProvider).open(selectedPdf.bytes),
+      [selectedPdf, attempt.value],
     );
     final document = useFuture(future);
     useEffect(
@@ -41,11 +37,10 @@ class _QuizScopeSelector extends HookConsumerWidget {
     final selected = selectedPages.value;
     return _UploadActionLayout(
       action: _UploadBottomAction(
-        label: '${selectedCount.value}개 선택 완료',
+        label: '${QuizUploadState.defaultQuestionCount}개 선택 완료',
         onPressed: selected?.isEmpty == true
             ? null
             : () => onConfirm(
-                selectedCount.value,
                 selected == null ? null : Set.unmodifiable(selected),
               ),
       ),
@@ -59,9 +54,18 @@ class _QuizScopeSelector extends HookConsumerWidget {
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 31)),
           _PdfScopePages(
-            hasPdf: pdf != null,
+            hasPdf: selectedPdf != null,
             snapshot: document,
-            selectedPages: selectedPages,
+            selectedPages: selected,
+            onPageTapped: (pageCount, page) {
+              final next =
+                  selectedPages.value?.toSet() ??
+                  {for (var number = 1; number <= pageCount; number++) number};
+              if (!next.remove(page)) {
+                next.add(page);
+              }
+              selectedPages.value = next;
+            },
             onRetry: () => attempt.value++,
           ),
           SliverToBoxAdapter(
@@ -79,12 +83,14 @@ class _PdfScopePages extends StatelessWidget {
     required this.hasPdf,
     required this.snapshot,
     required this.selectedPages,
+    required this.onPageTapped,
     required this.onRetry,
   });
 
   final bool hasPdf;
   final AsyncSnapshot<QuizPdfDocument> snapshot;
-  final ValueNotifier<Set<int>?> selectedPages;
+  final Set<int>? selectedPages;
+  final void Function(int pageCount, int page) onPageTapped;
   final VoidCallback onRetry;
 
   @override
@@ -118,26 +124,16 @@ class _PdfScopePages extends StatelessWidget {
       ),
       itemBuilder: (context, index) {
         final page = index + 1;
-        final selected = selectedPages.value;
         return _PdfPageChoice(
           key: ValueKey('pdf_page_$page'),
           document: document,
           page: page,
-          selected: selected == null || selected.contains(page),
-          onTap: () => _togglePage(document.pageCount, page),
+          selected: selectedPages?.contains(page) ?? true,
+          onTap: () => onPageTapped(document.pageCount, page),
         );
       },
     ),
   );
-
-  void _togglePage(int pageCount, int page) {
-    final current = selectedPages.value;
-    final pages = current == null
-        ? {for (var number = 1; number <= pageCount; number++) number}
-        : Set<int>.of(current);
-    pages.contains(page) ? pages.remove(page) : pages.add(page);
-    selectedPages.value = pages;
-  }
 }
 
 class _PdfScopeMessage extends StatelessWidget {

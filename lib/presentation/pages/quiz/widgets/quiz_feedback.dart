@@ -10,7 +10,7 @@ class QuizFeedback extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final quote = question.sourceQuote.trim();
-    final explanation = question.explanation.trim();
+    final explanation = quote.isEmpty ? question.explanation.trim() : quote;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -21,35 +21,11 @@ class QuizFeedback extends StatelessWidget {
             ),
             if (question.sourcePageNo case final int page) ...[
               const SizedBox(width: 8),
-              Container(
-                key: const ValueKey('quiz_feedback_source_badge'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColor.splashBackground,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      'assets/icons/quiz_source_pdf.png',
-                      key: const ValueKey('quiz_feedback_source_icon'),
-                      width: 14,
-                      height: 14,
-                      excludeFromSemantics: true,
-                    ),
-                    const SizedBox(width: 4),
-                    Text('$page페이지', style: AppTextStyle.medium(12, 17.4)),
-                  ],
-                ),
-              ),
+              _QuizFeedbackSourceBadge(page: page),
             ],
           ],
         ),
-        if (quote.isNotEmpty || explanation.isNotEmpty) ...[
+        if (explanation.isNotEmpty) ...[
           const SizedBox(height: 16),
           Container(
             key: const ValueKey('quiz_feedback_explanation'),
@@ -59,7 +35,7 @@ class QuizFeedback extends StatelessWidget {
               borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
-              quote.isNotEmpty ? quote : explanation,
+              explanation,
               style: AppTextStyle.reqular(
                 14,
                 20.3,
@@ -70,4 +46,34 @@ class QuizFeedback extends StatelessWidget {
       ],
     );
   }
+}
+
+class _QuizFeedbackSourceBadge extends StatelessWidget {
+  const _QuizFeedbackSourceBadge({required this.page});
+
+  final int page;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    key: const ValueKey('quiz_feedback_source_badge'),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: AppColor.splashBackground,
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: [
+        Image.asset(
+          'assets/icons/quiz_source_pdf.png',
+          key: const ValueKey('quiz_feedback_source_icon'),
+          width: 14,
+          height: 14,
+          excludeFromSemantics: true,
+        ),
+        Text('$page페이지', style: AppTextStyle.medium(12, 17.4)),
+      ],
+    ),
+  );
 }
