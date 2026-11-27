@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:iquiz/app/di/quiz/quiz.dart';
+import 'package:iquiz/core/exception/custom_exception.dart';
 import 'package:iquiz/features/quiz/repositories/entities/quiz_generation_options_entity.dart';
 import 'package:iquiz/features/quiz/repositories/enums/quiz_generation_status.enum.dart';
 import 'package:iquiz/presentation/pages/home/providers/my_quizzes_provider.dart';
@@ -22,6 +23,7 @@ class QuizUploadProcess extends _$QuizUploadProcess {
     String? fileName,
     int? materialId,
     int? conceptId,
+    int? resumeJobId,
     required QuizGenerationOptionsEntity options,
     String? title,
   }) async* {
@@ -33,7 +35,8 @@ class QuizUploadProcess extends _$QuizUploadProcess {
       requestWeaknessQuizGenerationUseCaseProvider,
     );
     final watchGenerationJob = ref.read(watchGenerationJobUseCaseProvider);
-    final uploadsPdf = materialId == null && conceptId == null;
+    final uploadsPdf =
+        resumeJobId == null && materialId == null && conceptId == null;
     final hasPdf = fileBytes != null && fileName != null;
     if (uploadsPdf && !hasPdf) {
       throw const FormatException('문제를 생성할 자료를 선택해 주세요.');
@@ -45,6 +48,8 @@ class QuizUploadProcess extends _$QuizUploadProcess {
       status: uploadsPdf
           ? QuizGenerationStatus.uploading
           : QuizGenerationStatus.pending,
+      materialId: materialId,
+      jobId: resumeJobId,
     );
     if (!ref.mounted) {
       retention.close();
@@ -57,7 +62,7 @@ class QuizUploadProcess extends _$QuizUploadProcess {
         ? fileName.substring(0, fileName.length - 4)
         : fileName;
     Future<void> Function()? cancelEvents;
-    var materialDataRefreshed = false;
+    bool materialDataRefreshed = false;
     final activityId = activity.start(
       title: materialTitle == null || materialTitle.isEmpty
           ? fallbackTitle
@@ -77,27 +82,39 @@ class QuizUploadProcess extends _$QuizUploadProcess {
         fileName: fileName,
         materialId: materialId,
         conceptId: conceptId,
+        resumeJobId: resumeJobId,
         options: options,
         title: title,
       ),
     );
+    int? uploadedMaterialId = materialId;
+    int? activeJobId = resumeJobId;
     try {
-      final uploadResult = await switch ((conceptId, materialId)) {
-        (final id?, _) => generateWeakness(conceptId: id, options: options),
-        (_, final id?) => generateMaterial(materialId: id, options: options),
-        _ => uploadFile(
+      if (uploadsPdf) {
+        final result = await uploadFile(
           fileBytes: fileBytes!,
           fileName: fileName!,
-          options: options,
           title: title,
-        ),
-      };
+        );
+        if (!isActive()) return;
+        uploadedMaterialId = result.getOrThrow();
+      }
+      final jobId =
+          activeJobId ??
+          (await switch (conceptId) {
+            final id? => generateWeakness(conceptId: id, options: options),
+            null => generateMaterial(
+              materialId: uploadedMaterialId!,
+              options: options,
+            ),
+          }).getOrThrow();
       if (!isActive()) return;
-      final jobId = uploadResult.getOrThrow();
+      activeJobId = jobId;
       activity.update(activityId, QuizGenerationStatus.pending);
-      invalidateMaterialData(ref, materialId: materialId);
+      invalidateMaterialData(ref, materialId: uploadedMaterialId);
       yield QuizGenerationState(
         status: QuizGenerationStatus.pending,
+        materialId: uploadedMaterialId,
         jobId: jobId,
       );
       if (!isActive()) return;
@@ -113,11 +130,12 @@ class QuizUploadProcess extends _$QuizUploadProcess {
           ref.invalidate(myQuizzesProvider);
         }
         if (job.status.isFinished) {
-          invalidateMaterialData(ref, materialId: materialId);
+          invalidateMaterialData(ref, materialId: uploadedMaterialId);
           materialDataRefreshed = true;
         }
         yield QuizGenerationState(
           status: job.status,
+          materialId: uploadedMaterialId,
           jobId: job.jobId,
           quizId: job.quizId,
           error: job.error,
@@ -126,13 +144,23 @@ class QuizUploadProcess extends _$QuizUploadProcess {
           return;
         }
       }
+      throw const FormatException('작업 완료 전에 진행 상태 연결이 종료되었습니다.');
+    } catch (error) {
+      if (!isActive()) return;
+      yield QuizGenerationState(
+        status: QuizGenerationStatus.failed,
+        materialId: uploadedMaterialId,
+        jobId: activeJobId,
+        retryJobId: error is JobNotFoundException ? null : activeJobId,
+        error: error is Exception ? error : Exception(error.toString()),
+      );
     } finally {
       await cancelEvents?.call();
-      // 업로드 후 생성 요청 실패나 SSE 실패 시에도 자료를 다시 조회
-      if (ref.mounted && !materialDataRefreshed) {
-        invalidateMaterialData(ref, materialId: materialId);
-      }
       if (isActive()) {
+        // 업로드 후 생성 요청 실패나 SSE 실패 시에도 자료를 다시 조회
+        if (!materialDataRefreshed) {
+          invalidateMaterialData(ref, materialId: uploadedMaterialId);
+        }
         activity.finish(activityId);
       }
       retention.close();

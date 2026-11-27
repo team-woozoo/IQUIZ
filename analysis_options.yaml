@@ -20,9 +20,6 @@ analyzer:
 
 linter:
   rules:
-    # 추론 가능한 지역 변수 타입 생략
-    - omit_local_variable_types
-
     # const 사용
     - prefer_const_constructors
     - prefer_const_literals_to_create_immutables

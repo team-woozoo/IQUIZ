@@ -108,6 +108,7 @@ class _QuizGenerationProgressState extends State<_QuizGenerationProgress> {
       completedSteps: _completedSteps,
       onCheckSettled: _checkingStep ? _onCheckSettled : null,
       error: _failed && !_checkingStep ? widget.generation.message : null,
+      retryLabel: widget.generation.retryLabel,
       onRetry: widget.onRetry,
     );
   }

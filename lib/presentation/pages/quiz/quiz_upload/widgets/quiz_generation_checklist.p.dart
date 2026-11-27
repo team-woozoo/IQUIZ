@@ -10,6 +10,7 @@ const _generationSteps = [
 class _GenerationChecklist extends StatelessWidget {
   const _GenerationChecklist({
     required this.completedSteps,
+    required this.retryLabel,
     this.onCheckSettled,
     this.error,
     this.onRetry,
@@ -18,6 +19,7 @@ class _GenerationChecklist extends StatelessWidget {
   final int completedSteps;
   final VoidCallback? onCheckSettled;
   final String? error;
+  final String retryLabel;
   final VoidCallback? onRetry;
 
   @override
@@ -27,7 +29,7 @@ class _GenerationChecklist extends StatelessWidget {
     final visibleStep = checkingStep ? completedSteps - 1 : completedSteps;
     return _UploadActionLayout(
       action: failed
-          ? _GenerationAction(label: '문제 다시 생성하기', onPressed: onRetry)
+          ? _GenerationAction(label: retryLabel, onPressed: onRetry)
           : null,
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(

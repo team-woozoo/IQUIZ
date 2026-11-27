@@ -21,12 +21,11 @@ abstract interface class QuizRepository {
     required List<QuizAnswerEntity> answers,
   });
 
-  /// [fileBytes]와 [fileName]으로 PDF를 업로드하고 [options]에 따라 퀴즈 생성을 요청
-  /// 선택적으로 자료 [title]을 지정하며, 생성 진행 상황을 조회할 jobId를 반환
+  /// [fileBytes]와 [fileName]으로 PDF를 업로드하고 materialId를 반환
+  /// 선택적으로 자료 [title]을 지정
   Future<Result<int>> uploadFile({
     required List<int> fileBytes,
     required String fileName,
-    required QuizGenerationOptionsEntity options,
     String? title,
   });
 

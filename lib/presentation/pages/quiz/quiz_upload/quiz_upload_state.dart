@@ -19,6 +19,8 @@ typedef SelectedQuizPdf = ({
 
 typedef QuizUploadRequest = ({
   SelectedQuizPdf? pdf,
+  int? materialId,
+  int? resumeJobId,
   QuizGenerationOptionsEntity options,
 });
 
@@ -62,8 +64,9 @@ mixin class QuizUploadState {
       quizUploadProcessProvider(
         fileBytes: request.pdf?.bytes,
         fileName: request.pdf?.fileName,
-        materialId: argument.materialId,
+        materialId: request.materialId ?? argument.materialId,
         conceptId: argument.conceptId,
+        resumeJobId: request.resumeJobId,
         title: argument.title,
         options: request.options,
       ),

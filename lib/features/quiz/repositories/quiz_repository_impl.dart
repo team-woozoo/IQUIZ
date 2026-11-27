@@ -184,11 +184,10 @@ final class QuizRepositoryImpl implements QuizRepository {
   Future<Result<int>> uploadFile({
     required List<int> fileBytes,
     required String fileName,
-    required QuizGenerationOptionsEntity options,
     String? title,
   }) async {
     try {
-      final materialId = await _quizRemoteDataSource.getMaterialIdByPdf(
+      final response = await _quizRemoteDataSource.getMaterialIdByPdf(
         file: MultipartFile.fromBytes(
           fileBytes,
           filename: fileName,
@@ -197,12 +196,10 @@ final class QuizRepositoryImpl implements QuizRepository {
         title: title,
       );
 
-      final jobId = await _quizRemoteDataSource.getJobIdByOptions(
-        materialId: materialId.materialId,
-        options: QuizGenerationOptionsModel.fromEntity(options),
-      );
-
-      return Result.success(jobId.jobId);
+      if (response.materialId <= 0) {
+        throw const FormatException('업로드 응답의 materialId가 올바르지 않습니다.');
+      }
+      return Result.success(response.materialId);
     } on Exception catch (error) {
       return Result.failure(mapApiError(error));
     }

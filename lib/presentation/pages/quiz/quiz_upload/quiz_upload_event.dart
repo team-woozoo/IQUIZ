@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:iquiz/app/router/router.dart';
 import 'package:iquiz/features/quiz/repositories/entities/quiz_generation_options_entity.dart';
 import 'package:iquiz/presentation/pages/home/home_navigation.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_upload/providers/quiz_generation_state.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_upload/providers/quiz_upload_route_arg.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_upload/quiz_upload_state.dart';
 
@@ -66,6 +67,8 @@ mixin class QuizUploadEvent {
     // 선택한 PDF 페이지 범위는 API 지원 전까지 폼에 보관한다.
     form.request.value = (
       pdf: pdf,
+      materialId: null,
+      resumeJobId: null,
       options: QuizGenerationOptionsEntity(
         format: form.format.value,
         difficulty: form.difficulty.value,
@@ -73,14 +76,22 @@ mixin class QuizUploadEvent {
     );
   }
 
-  /// 새 옵션 인스턴스로 별도의 생성 작업을 시작
-  void onRetryUpload(QuizUploadFormState form) {
-    final request = form.request.value;
-    if (request == null) {
+  /// 이전 시도에서 받은 자료·작업 ID를 이어서 사용
+  void onRetryUpload(
+    BuildContext context,
+    QuizUploadFormState form,
+    QuizUploadRequest request,
+    QuizGenerationState generation,
+  ) {
+    if (form.request.value != request) return;
+    if (generation.isDuplicateUpload) {
+      goToHome(context);
       return;
     }
     form.request.value = (
       pdf: request.pdf,
+      materialId: generation.materialId,
+      resumeJobId: generation.retryJobId,
       options: QuizGenerationOptionsEntity(
         format: request.options.format,
         difficulty: request.options.difficulty,

@@ -41,7 +41,8 @@ class _QuizUploadScaffold extends HookConsumerWidget
                     ? _QuizGenerationProgress(
                         key: ObjectKey(request),
                         generation: generation,
-                        onRetry: () => onRetryUpload(form),
+                        onRetry: () =>
+                            onRetryUpload(context, form, request, generation),
                         onPlay: quizId == null
                             ? null
                             : () => onQuizTapped(context, quizId, argument),

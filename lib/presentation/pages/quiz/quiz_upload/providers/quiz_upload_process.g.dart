@@ -21,6 +21,7 @@ final class QuizUploadProcessProvider
       String? fileName,
       int? materialId,
       int? conceptId,
+      int? resumeJobId,
       QuizGenerationOptionsEntity options,
       String? title,
     })
@@ -58,7 +59,7 @@ final class QuizUploadProcessProvider
   }
 }
 
-String _$quizUploadProcessHash() => r'8be303feb19c61c75fd60d7010ef14ec4ead2070';
+String _$quizUploadProcessHash() => r'f6d7b7ae8c6e589274ef42198c806db1da94248e';
 
 final class QuizUploadProcessFamily extends $Family
     with
@@ -72,6 +73,7 @@ final class QuizUploadProcessFamily extends $Family
             String? fileName,
             int? materialId,
             int? conceptId,
+            int? resumeJobId,
             QuizGenerationOptionsEntity options,
             String? title,
           })
@@ -90,6 +92,7 @@ final class QuizUploadProcessFamily extends $Family
     String? fileName,
     int? materialId,
     int? conceptId,
+    int? resumeJobId,
     required QuizGenerationOptionsEntity options,
     String? title,
   }) => QuizUploadProcessProvider._(
@@ -98,6 +101,7 @@ final class QuizUploadProcessFamily extends $Family
       fileName: fileName,
       materialId: materialId,
       conceptId: conceptId,
+      resumeJobId: resumeJobId,
       options: options,
       title: title,
     ),
@@ -117,6 +121,7 @@ abstract class _$QuizUploadProcess
             String? fileName,
             int? materialId,
             int? conceptId,
+            int? resumeJobId,
             QuizGenerationOptionsEntity options,
             String? title,
           });
@@ -124,6 +129,7 @@ abstract class _$QuizUploadProcess
   String? get fileName => _$args.fileName;
   int? get materialId => _$args.materialId;
   int? get conceptId => _$args.conceptId;
+  int? get resumeJobId => _$args.resumeJobId;
   QuizGenerationOptionsEntity get options => _$args.options;
   String? get title => _$args.title;
 
@@ -132,6 +138,7 @@ abstract class _$QuizUploadProcess
     String? fileName,
     int? materialId,
     int? conceptId,
+    int? resumeJobId,
     required QuizGenerationOptionsEntity options,
     String? title,
   });
@@ -155,6 +162,7 @@ abstract class _$QuizUploadProcess
         fileName: _$args.fileName,
         materialId: _$args.materialId,
         conceptId: _$args.conceptId,
+        resumeJobId: _$args.resumeJobId,
         options: _$args.options,
         title: _$args.title,
       ),

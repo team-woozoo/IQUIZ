@@ -55,6 +55,11 @@ sealed class CustomException implements Exception {
         status: status,
         errors: errors,
       ),
+      'MATERIAL_ALREADY_EXISTS' => MaterialAlreadyExistsException(
+        detail: detail,
+        status: status,
+        errors: errors,
+      ),
       'MATERIAL_NOT_FOUND' => MaterialNotFoundException(
         detail: detail,
         status: status,
@@ -193,6 +198,14 @@ class ExtractionFailedException extends CustomException {
     super.status = 422,
     super.errors,
   }) : super('EXTRACTION_FAILED', detail);
+}
+
+class MaterialAlreadyExistsException extends CustomException {
+  const MaterialAlreadyExistsException({
+    String detail = '이미 업로드한 학습 자료입니다.',
+    super.status = 409,
+    super.errors,
+  }) : super('MATERIAL_ALREADY_EXISTS', detail);
 }
 
 class MaterialNotFoundException extends CustomException {

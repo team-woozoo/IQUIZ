@@ -3,19 +3,31 @@ import 'package:iquiz/core/exception/custom_exception.dart';
 import 'package:iquiz/features/quiz/repositories/enums/quiz_generation_status.enum.dart';
 
 final class QuizGenerationState {
-  /// 퀴즈 생성의 진행 상태·작업 ID·퀴즈 ID·오류를 저장
+  /// 퀴즈 생성과 재시도에 필요한 자료·작업 ID 및 진행 상태를 저장
   /// 진행 상태를 생략하면 아직 요청하지 않은 대기 상태로 생성
   const QuizGenerationState({
     this.status = QuizGenerationStatus.idle,
+    this.materialId,
     this.jobId,
+    this.retryJobId,
     this.quizId,
     this.error,
   });
 
   final QuizGenerationStatus status;
+  final int? materialId;
   final int? jobId;
+  final int? retryJobId;
   final int? quizId;
   final Exception? error;
+
+  bool get isDuplicateUpload => error is MaterialAlreadyExistsException;
+
+  String get retryLabel => switch ((isDuplicateUpload, retryJobId)) {
+    (true, _) => '내 자료 보기',
+    (_, int()) => '진행 상태 다시 확인하기',
+    _ => '문제 다시 생성하기',
+  };
 
   /// 현재 생성 상태에 따라 화면 상단에 표시할 제목을 반환
   String get title => switch (status) {
