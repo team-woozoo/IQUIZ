@@ -60,11 +60,17 @@ mixin class QuizUploadState {
     if (request == null) {
       return const QuizGenerationState();
     }
+    final materialId = request.materialId ?? argument.materialId;
+    final initial = QuizGenerationState.starting(
+      materialId: materialId,
+      conceptId: argument.conceptId,
+      jobId: request.resumeJobId,
+    );
     final process = ref.watch(
       quizUploadProcessProvider(
         fileBytes: request.pdf?.bytes,
         fileName: request.pdf?.fileName,
-        materialId: request.materialId ?? argument.materialId,
+        materialId: materialId,
         conceptId: argument.conceptId,
         resumeJobId: request.resumeJobId,
         title: argument.title,
@@ -73,10 +79,14 @@ mixin class QuizUploadState {
     );
     return process.when(
       data: (value) => value,
-      loading: () =>
-          const QuizGenerationState(status: QuizGenerationStatus.uploading),
+      loading: () => initial,
       error: (error, _) => QuizGenerationState(
         status: QuizGenerationStatus.failed,
+        initialStatus: initial.status,
+        failedAt: initial.status,
+        materialId: materialId,
+        jobId: request.resumeJobId,
+        retryJobId: request.resumeJobId,
         error: error is Exception ? error : Exception(error.toString()),
       ),
     );

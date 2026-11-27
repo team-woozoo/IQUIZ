@@ -59,7 +59,7 @@ final class QuizUploadProcessProvider
   }
 }
 
-String _$quizUploadProcessHash() => r'f6d7b7ae8c6e589274ef42198c806db1da94248e';
+String _$quizUploadProcessHash() => r'27ab2c52c1d0b7a0d6c70e2659b3014d2610563b';
 
 final class QuizUploadProcessFamily extends $Family
     with

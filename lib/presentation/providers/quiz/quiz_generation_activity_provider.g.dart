@@ -8,19 +8,19 @@ part of 'quiz_generation_activity_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 앱에서 진행 중인 작업만 보관하며, 계정 변경 시 기존 작업의 보관을 해제합니다.
+/// 앱에서 진행 중인 작업만 보관하며, 계정 변경 시 기존 작업의 보관을 해제
 
 @ProviderFor(QuizGenerationActivity)
 final quizGenerationActivityProvider = QuizGenerationActivityProvider._();
 
-/// 앱에서 진행 중인 작업만 보관하며, 계정 변경 시 기존 작업의 보관을 해제합니다.
+/// 앱에서 진행 중인 작업만 보관하며, 계정 변경 시 기존 작업의 보관을 해제
 final class QuizGenerationActivityProvider
     extends
         $NotifierProvider<
           QuizGenerationActivity,
           List<QuizGenerationActivityEntry>
         > {
-  /// 앱에서 진행 중인 작업만 보관하며, 계정 변경 시 기존 작업의 보관을 해제합니다.
+  /// 앱에서 진행 중인 작업만 보관하며, 계정 변경 시 기존 작업의 보관을 해제
   QuizGenerationActivityProvider._()
     : super(
         from: null,
@@ -51,9 +51,9 @@ final class QuizGenerationActivityProvider
 }
 
 String _$quizGenerationActivityHash() =>
-    r'3ab96e9b1fd42220129e5b14752b00514e7f08e5';
+    r'e8a4ab15920723ff45a593735f1c8856150778c5';
 
-/// 앱에서 진행 중인 작업만 보관하며, 계정 변경 시 기존 작업의 보관을 해제합니다.
+/// 앱에서 진행 중인 작업만 보관하며, 계정 변경 시 기존 작업의 보관을 해제
 
 abstract class _$QuizGenerationActivity
     extends $Notifier<List<QuizGenerationActivityEntry>> {

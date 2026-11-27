@@ -1,35 +1,30 @@
 part of '../quiz_upload_page.dart';
 
-const _generationSteps = [
-  '요청하신 내용을 확인하고 있어요',
-  '주제에 맞는 문제를 구상하고 있어요',
-  '정답과 해설을 작성하고 있어요',
-  '문제 생성을 마무리하고 있어요',
-];
+const _generationSteps = {
+  QuizGenerationStatus.uploading: '자료를 업로드하고, 내용을 검토하고 있어요',
+  QuizGenerationStatus.requesting: '문제 생성을 서버에 요청하고 있어요',
+  QuizGenerationStatus.pending: '서버 상태를 확인하고 있어요',
+  QuizGenerationStatus.processing: '문제와 해설을 만들고 있어요',
+};
 
 class _GenerationChecklist extends StatelessWidget {
-  const _GenerationChecklist({
-    required this.completedSteps,
-    required this.retryLabel,
-    this.onCheckSettled,
-    this.error,
-    this.onRetry,
-  });
+  const _GenerationChecklist({required this.generation, required this.onRetry});
 
-  final int completedSteps;
-  final VoidCallback? onCheckSettled;
-  final String? error;
-  final String retryLabel;
-  final VoidCallback? onRetry;
+  final QuizGenerationState generation;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final failed = error != null;
-    final checkingStep = onCheckSettled != null;
-    final visibleStep = checkingStep ? completedSteps - 1 : completedSteps;
+    final failed = generation.status == QuizGenerationStatus.failed;
+    final currentStatus = generation.failedAt ?? generation.status;
+    final visibleSteps = _generationSteps.entries.where(
+      (step) =>
+          step.key.index >= generation.initialStatus.index &&
+          step.key.index <= currentStatus.index,
+    );
     return _UploadActionLayout(
       action: failed
-          ? _GenerationAction(label: retryLabel, onPressed: onRetry)
+          ? _GenerationAction(label: generation.retryLabel, onPressed: onRetry)
           : null,
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
@@ -41,32 +36,30 @@ class _GenerationChecklist extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _GenerationTitle(
-              animated: !failed && completedSteps < _generationSteps.length,
-            ),
+            _GenerationTitle(errorTitle: failed ? generation.title : null),
             const SizedBox(height: 31),
-            for (final (index, label) in _generationSteps.indexed) ...[
-              if (index <= visibleStep) ...[
-                if (index > 0) const SizedBox(height: 16),
-                _GenerationStep(
-                  key: ValueKey(index),
-                  label: label,
-                  status: index < completedSteps
-                      ? _GenerationStepStatus.done
-                      : failed
-                      ? _GenerationStepStatus.failed
-                      : _GenerationStepStatus.loading,
-                  onCheckSettled: index == visibleStep ? onCheckSettled : null,
-                ),
+            Column(
+              spacing: 16,
+              children: [
+                for (final step in visibleSteps)
+                  _GenerationStep(
+                    key: ValueKey(step.key),
+                    label: step.value,
+                    status: step.key != currentStatus
+                        ? _GenerationStepStatus.done
+                        : failed
+                        ? _GenerationStepStatus.failed
+                        : _GenerationStepStatus.loading,
+                  ),
               ],
-            ],
-            if (error case final String message) ...[
+            ),
+            if (failed) ...[
               const SizedBox(height: 2),
               Semantics(
                 liveRegion: true,
                 child: _animateGenerationEntrance(
                   Text(
-                    message,
+                    generation.message,
                     style: AppTextStyle.reqular(
                       14,
                       20.3,
@@ -84,13 +77,16 @@ class _GenerationChecklist extends StatelessWidget {
 }
 
 class _GenerationTitle extends StatelessWidget {
-  const _GenerationTitle({required this.animated});
+  const _GenerationTitle({this.errorTitle});
 
-  final bool animated;
+  final String? errorTitle;
 
   @override
   Widget build(BuildContext context) {
     final style = AppTextStyle.semiBold(28, 36.4);
+    if (errorTitle case final String message) {
+      return Text(message, style: style);
+    }
     final lines = [
       Text('요청하신 문제를', style: style),
       Text('생성하고 있어요', style: style),
@@ -108,7 +104,7 @@ class _GenerationTitle extends StatelessWidget {
     );
     return Align(
       alignment: Alignment.centerLeft,
-      child: animated && !MediaQuery.disableAnimationsOf(context)
+      child: !MediaQuery.disableAnimationsOf(context)
           ? Animate(
               key: const ValueKey('quiz_generation_title_gradient'),
               onPlay: (controller) => controller.repeat(),

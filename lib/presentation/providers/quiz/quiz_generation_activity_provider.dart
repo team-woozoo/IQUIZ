@@ -43,11 +43,15 @@ class QuizGenerationActivity extends _$QuizGenerationActivity {
     return const [];
   }
 
-  int start({required String title, required VoidCallback release}) {
+  int start({
+    required String title,
+    required VoidCallback release,
+    QuizGenerationStatus status = QuizGenerationStatus.uploading,
+  }) {
     final id = _nextId++;
     _release[id] = release;
     state = [
-      QuizGenerationActivityEntry(id: id, title: title, status: .uploading),
+      QuizGenerationActivityEntry(id: id, title: title, status: status),
       ...state,
     ];
     return id;

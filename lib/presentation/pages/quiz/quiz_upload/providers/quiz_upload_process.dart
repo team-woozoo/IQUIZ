@@ -35,8 +35,13 @@ class QuizUploadProcess extends _$QuizUploadProcess {
       requestWeaknessQuizGenerationUseCaseProvider,
     );
     final watchGenerationJob = ref.read(watchGenerationJobUseCaseProvider);
-    final uploadsPdf =
-        resumeJobId == null && materialId == null && conceptId == null;
+    final initial = QuizGenerationState.starting(
+      materialId: materialId,
+      conceptId: conceptId,
+      jobId: resumeJobId,
+    );
+    final initialStatus = initial.status;
+    final uploadsPdf = initialStatus == QuizGenerationStatus.uploading;
     final hasPdf = fileBytes != null && fileName != null;
     if (uploadsPdf && !hasPdf) {
       throw const FormatException('문제를 생성할 자료를 선택해 주세요.');
@@ -44,13 +49,7 @@ class QuizUploadProcess extends _$QuizUploadProcess {
     final activity = ref.read(quizGenerationActivityProvider.notifier);
     // 업로드 화면을 나가도 완료될 때까지 작업과 SSE 구독을 유지
     final retention = ref.keepAlive();
-    yield QuizGenerationState(
-      status: uploadsPdf
-          ? QuizGenerationStatus.uploading
-          : QuizGenerationStatus.pending,
-      materialId: materialId,
-      jobId: resumeJobId,
-    );
+    yield initial;
     if (!ref.mounted) {
       retention.close();
       return;
@@ -67,6 +66,7 @@ class QuizUploadProcess extends _$QuizUploadProcess {
       title: materialTitle == null || materialTitle.isEmpty
           ? fallbackTitle
           : materialTitle,
+      status: initialStatus,
       release: () {
         retention.close();
         final cancel = cancelEvents;
@@ -89,6 +89,7 @@ class QuizUploadProcess extends _$QuizUploadProcess {
     );
     int? uploadedMaterialId = materialId;
     int? activeJobId = resumeJobId;
+    var operationStatus = initialStatus;
     try {
       if (uploadsPdf) {
         final result = await uploadFile(
@@ -98,6 +99,14 @@ class QuizUploadProcess extends _$QuizUploadProcess {
         );
         if (!isActive()) return;
         uploadedMaterialId = result.getOrThrow();
+        operationStatus = QuizGenerationStatus.requesting;
+        activity.update(activityId, operationStatus);
+        yield QuizGenerationState(
+          status: operationStatus,
+          initialStatus: initialStatus,
+          materialId: uploadedMaterialId,
+        );
+        if (!isActive()) return;
       }
       final jobId =
           activeJobId ??
@@ -110,10 +119,12 @@ class QuizUploadProcess extends _$QuizUploadProcess {
           }).getOrThrow();
       if (!isActive()) return;
       activeJobId = jobId;
-      activity.update(activityId, QuizGenerationStatus.pending);
+      operationStatus = QuizGenerationStatus.pending;
+      activity.update(activityId, operationStatus);
       invalidateMaterialData(ref, materialId: uploadedMaterialId);
       yield QuizGenerationState(
-        status: QuizGenerationStatus.pending,
+        status: operationStatus,
+        initialStatus: initialStatus,
         materialId: uploadedMaterialId,
         jobId: jobId,
       );
@@ -135,6 +146,10 @@ class QuizUploadProcess extends _$QuizUploadProcess {
         }
         yield QuizGenerationState(
           status: job.status,
+          initialStatus: initialStatus,
+          failedAt: job.status == QuizGenerationStatus.failed
+              ? QuizGenerationStatus.processing
+              : null,
           materialId: uploadedMaterialId,
           jobId: job.jobId,
           quizId: job.quizId,
@@ -149,6 +164,8 @@ class QuizUploadProcess extends _$QuizUploadProcess {
       if (!isActive()) return;
       yield QuizGenerationState(
         status: QuizGenerationStatus.failed,
+        initialStatus: initialStatus,
+        failedAt: operationStatus,
         materialId: uploadedMaterialId,
         jobId: activeJobId,
         retryJobId: error is JobNotFoundException ? null : activeJobId,

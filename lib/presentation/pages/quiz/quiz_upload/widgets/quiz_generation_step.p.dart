@@ -19,28 +19,14 @@ Widget _animateGenerationEntrance(Widget child, {required bool reduceMotion}) {
 enum _GenerationStepStatus { loading, done, failed }
 
 class _GenerationStep extends StatelessWidget {
-  const _GenerationStep({
-    super.key,
-    required this.label,
-    required this.status,
-    this.onCheckSettled,
-  });
+  const _GenerationStep({super.key, required this.label, required this.status});
 
   final String label;
   final _GenerationStepStatus status;
-  final VoidCallback? onCheckSettled;
-
-  void _notifyCheckSettled() {
-    final callback = onCheckSettled;
-    if (callback != null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => callback());
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    if (reduceMotion) _notifyCheckSettled();
 
     final title = Text(
       label,
@@ -84,18 +70,14 @@ class _GenerationStep extends StatelessWidget {
                       child: child,
                     ),
                   ),
-                  layoutBuilder: (current, previous) {
-                    // 로딩 아이콘이 사라진 프레임에서 체크 전환을 마무리한다.
-                    if (previous.isEmpty) _notifyCheckSettled();
-                    return Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        for (final item in previous)
-                          ExcludeSemantics(child: item),
-                        ?current,
-                      ],
-                    );
-                  },
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      for (final item in previous)
+                        ExcludeSemantics(child: item),
+                      ?current,
+                    ],
+                  ),
                   child: indicator,
                 ),
         ),

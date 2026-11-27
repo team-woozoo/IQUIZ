@@ -4,6 +4,7 @@
 enum QuizGenerationStatus {
   idle,
   uploading,
+  requesting,
   pending,
   processing,
   done,
@@ -12,7 +13,7 @@ enum QuizGenerationStatus {
   bool get isFinished => this == done || this == failed;
 
   bool get isBusy => switch (this) {
-    uploading || pending || processing => true,
+    uploading || requesting || pending || processing => true,
     _ => false,
   };
 }
