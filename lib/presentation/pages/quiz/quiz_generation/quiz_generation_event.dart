@@ -1,48 +1,36 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:iquiz/app/router/router.dart';
-import 'package:iquiz/features/quiz/repositories/entities/quiz_generation_options_entity.dart';
 import 'package:iquiz/presentation/pages/home/home_navigation.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_generation/providers/quiz_generation_request_provider.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_generation/providers/quiz_generation_route_arg.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_generation/providers/quiz_generation_state.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_upload_source.dart';
 
 mixin class QuizGenerationEvent {
   void onRetryTapped(
-    BuildContext context,
-    ValueNotifier<QuizUploadRequest> activeRequest,
+    WidgetRef ref,
     QuizUploadRequest failedRequest,
     QuizGenerationState generation,
   ) {
-    if (activeRequest.value != failedRequest) return;
+    if (ref.read(quizGenerationRequestProvider) != failedRequest) return;
     if (generation.isDuplicateUpload) {
-      goToHome(context);
+      goToHome(ref.context);
       return;
     }
-
-    activeRequest.value = (
-      pdf: failedRequest.pdf,
-      materialId: generation.materialId,
-      resumeJobId: generation.retryJobId,
-      // 같은 설정으로 재시도해도 별도의 Provider 구독을 시작한다.
-      options: QuizGenerationOptionsEntity(
-        format: failedRequest.options.format,
-        difficulty: failedRequest.options.difficulty,
-      ),
-    );
+    ref
+        .read(quizGenerationRequestProvider.notifier)
+        .retry(failedRequest, generation);
   }
 
-  void onPlayTapped(
-    BuildContext context,
-    int quizId,
-    QuizUploadRouteArg source,
-  ) {
+  void onPlayTapped(WidgetRef ref, int quizId) {
+    final source = ref.read(quizGenerationRouteArgProvider).source;
     final route = QuizRoute(quizId, title: source.title);
     if (source.source == QuizUploadSource.pdf) {
-      route.go(context);
+      route.go(ref.context);
       return;
     }
-    unawaited(route.push<void>(context));
+    unawaited(route.push<void>(ref.context));
   }
 }

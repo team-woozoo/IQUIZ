@@ -13,6 +13,7 @@ import 'package:iquiz/presentation/widgets/base_app_bar.dart';
 import 'package:iquiz/presentation/widgets/base_page.dart';
 
 part 'widgets/profile_app_bar.p.dart';
+part 'widgets/profile_user_header.p.dart';
 part 'widgets/profile_learning_analysis.p.dart';
 part 'widgets/profile_score_chart.p.dart';
 part 'widgets/profile_weak_concepts_sheet.p.dart';
@@ -28,73 +29,23 @@ class ProfilePage extends BasePage with ProfileState, ProfileEvent {
       const _ProfileAppBar();
 
   @override
-  Widget buildPage(BuildContext context, WidgetRef ref) {
-    final user = profileUser(ref);
-    final signingOut = useState(false);
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: RefreshIndicator(
-          color: AppColor.brandColor,
-          onRefresh: () => onRefresh(ref),
-          child: ListView(
-            key: const PageStorageKey('profile_content'),
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(top: 8, bottom: 24),
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            user?.nickname ?? '학습자',
-                            style: AppTextStyle.medium(16, 22.4),
-                          ),
-                          const SizedBox(height: 4),
-                          if (user != null)
-                            Text(
-                              user.email,
-                              style: AppTextStyle.reqular(
-                                14,
-                                20.3,
-                              ).copyWith(color: AppColor.secondaryText),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 12),
-                    TextButton(
-                      onPressed: signingOut.value
-                          ? null
-                          : () => onSignOutTapped(ref, signingOut),
-                      style: TextButton.styleFrom(
-                        foregroundColor: AppColor.dark,
-                        padding: EdgeInsets.zero,
-                        minimumSize: const Size(49, 44),
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        textStyle: AppTextStyle.medium(14, 19.6),
-                      ),
-                      child: signingOut.value
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Text('로그아웃'),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              _ProfileLearningAnalysis(nickname: user?.nickname ?? '학습자'),
-            ],
-          ),
+  Widget buildPage(BuildContext context, WidgetRef ref) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: RefreshIndicator(
+        color: AppColor.brandColor,
+        onRefresh: () => onRefresh(ref),
+        child: ListView(
+          key: const PageStorageKey('profile_content'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.only(top: 8, bottom: 24),
+          children: const [
+            _ProfileUserHeader(),
+            SizedBox(height: 12),
+            _ProfileLearningAnalysis(),
+          ],
         ),
       ),
-    );
-  }
+    ),
+  );
 }

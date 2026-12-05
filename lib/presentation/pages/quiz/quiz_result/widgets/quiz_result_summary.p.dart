@@ -1,11 +1,11 @@
 part of '../quiz_result_page.dart';
 
-class _QuizResultSummary extends StatelessWidget {
-  const _QuizResultSummary({required this.data});
-  final QuizResultRouteArg data;
+class _QuizResultSummary extends ConsumerWidget with QuizResultState {
+  const _QuizResultSummary();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = resultData(ref)!;
     final total = data.quiz.questions.length;
     final answered = data.answers
         .map((answer) => answer.questionId)

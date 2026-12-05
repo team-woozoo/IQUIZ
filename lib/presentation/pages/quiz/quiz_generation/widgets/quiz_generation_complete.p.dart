@@ -1,15 +1,18 @@
 part of '../quiz_generation_page.dart';
 
-class _GenerationCompleteScreen extends StatelessWidget {
-  const _GenerationCompleteScreen({required this.onPlay});
-
-  final VoidCallback? onPlay;
+class _GenerationCompleteScreen extends ConsumerWidget
+    with QuizGenerationPageState, QuizGenerationEvent {
+  const _GenerationCompleteScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final quizId = generationState(ref).quizId;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
     return QuizUploadActionLayout(
-      action: QuizUploadAction(label: '문제 풀기', onPressed: onPlay),
+      action: QuizUploadAction(
+        label: '문제 풀기',
+        onPressed: quizId == null ? null : () => onPlayTapped(ref, quizId),
+      ),
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16,

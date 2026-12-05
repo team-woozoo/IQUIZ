@@ -1,18 +1,13 @@
 part of '../wrong_answers_page.dart';
 
-class _WrongAnswerFilters extends StatelessWidget {
-  const _WrongAnswerFilters({
-    required this.materials,
-    required this.materialId,
-    required this.onSelected,
-  });
-  final Map<int, String> materials;
-  final int? materialId;
-  final ValueChanged<int?> onSelected;
+class _WrongAnswerFilters extends ConsumerWidget
+    with WrongAnswersState, WrongAnswersEvent {
+  const _WrongAnswerFilters();
 
   @override
-  Widget build(BuildContext context) {
-    final selectedId = materials.containsKey(materialId) ? materialId : null;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final materials = availableMaterials(ref);
+    final selectedId = selectedMaterialId(ref);
     return SizedBox(
       width: double.infinity,
       child: SingleChildScrollView(
@@ -20,10 +15,15 @@ class _WrongAnswerFilters extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Row(
           children: [
-            _chip(null, '전체', selectedId == null),
+            _chip(ref, null, '전체', selectedId == null),
             for (final material in materials.entries) ...[
               const SizedBox(width: 8),
-              _chip(material.key, material.value, selectedId == material.key),
+              _chip(
+                ref,
+                material.key,
+                material.value,
+                selectedId == material.key,
+              ),
             ],
           ],
         ),
@@ -31,30 +31,33 @@ class _WrongAnswerFilters extends StatelessWidget {
     );
   }
 
-  Widget _chip(int? id, String title, bool selected) => Semantics(
-    selected: selected,
-    button: true,
-    child: Material(
-      color: selected ? AppColor.dark : AppColor.white,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        key: ValueKey('wrong_answer_filter_${id ?? 'all'}'),
-        borderRadius: BorderRadius.circular(999),
-        onTap: () => onSelected(id),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(
-            title,
-            style:
-                (selected
-                        ? AppTextStyle.semiBold(14, 19.6)
-                        : AppTextStyle.medium(14, 19.6))
-                    .copyWith(
-                      color: selected ? AppColor.white : AppColor.secondaryText,
-                    ),
+  Widget _chip(WidgetRef ref, int? id, String title, bool selected) =>
+      Semantics(
+        selected: selected,
+        button: true,
+        child: Material(
+          color: selected ? AppColor.dark : AppColor.white,
+          borderRadius: BorderRadius.circular(999),
+          child: InkWell(
+            key: ValueKey('wrong_answer_filter_${id ?? 'all'}'),
+            borderRadius: BorderRadius.circular(999),
+            onTap: () => onMaterialSelected(ref, id),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text(
+                title,
+                style:
+                    (selected
+                            ? AppTextStyle.semiBold(14, 19.6)
+                            : AppTextStyle.medium(14, 19.6))
+                        .copyWith(
+                          color: selected
+                              ? AppColor.white
+                              : AppColor.secondaryText,
+                        ),
+              ),
+            ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 }

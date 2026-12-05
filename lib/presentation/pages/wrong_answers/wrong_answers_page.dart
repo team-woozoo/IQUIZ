@@ -12,138 +12,30 @@ import 'package:iquiz/presentation/pages/wrong_answers/wrong_answers_event.dart'
 import 'package:iquiz/presentation/pages/wrong_answers/wrong_answers_state.dart';
 import 'package:iquiz/presentation/widgets/base_page.dart';
 
-part 'widgets/wrong_answer_tile.p.dart';
+part 'widgets/wrong_answers_app_bar.p.dart';
 part 'widgets/wrong_answer_filters.p.dart';
+part 'widgets/wrong_answer_list.p.dart';
+part 'widgets/wrong_answer_tile.p.dart';
 
-class WrongAnswersPage extends BasePage
-    with WrongAnswersState, WrongAnswersEvent {
+class WrongAnswersPage extends BasePage {
   const WrongAnswersPage({super.key});
 
   @override
   bool get wrapWithSafeArea => false;
 
   @override
-  Widget buildPage(BuildContext context, WidgetRef ref) {
-    final answers = answersAsync(ref);
-    final materials = materialsAsync(ref);
-    final availableMaterials = materialTitles(materials, answers);
-    final selectedMaterial = useState<int?>(null);
-    final materialId = availableMaterials.containsKey(selectedMaterial.value)
-        ? selectedMaterial.value
-        : null;
-    final opening = useState(false);
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: Column(
-          children: [
-            SizedBox(
-              height: 56,
-              child: Row(
-                children: [
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text('오답노트', style: AppTextStyle.semiBold(24, 31.2)),
-                  ),
-                  IconButton(
-                    tooltip: '오답 검색',
-                    constraints: const BoxConstraints.tightFor(
-                      width: 56,
-                      height: 56,
-                    ),
-                    padding: EdgeInsets.zero,
-                    onPressed: null,
-                    icon: SvgPicture.asset('assets/icons/note_search.svg'),
-                  ),
-                  IconButton(
-                    tooltip: '학습 자료 업로드',
-                    constraints: const BoxConstraints.tightFor(
-                      width: 56,
-                      height: 56,
-                    ),
-                    padding: EdgeInsets.zero,
-                    onPressed: () => onUploadTapped(context),
-                    icon: SvgPicture.asset('assets/icons/note_add.svg'),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 8),
-            _WrongAnswerFilters(
-              materials: availableMaterials,
-              materialId: materialId,
-              onSelected: (id) => selectedMaterial.value = id,
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: RefreshIndicator(
-                color: AppColor.brandColor,
-                onRefresh: () => onRefresh(ref),
-                child: answers.when(
-                  skipLoadingOnRefresh: false,
-                  loading: () =>
-                      _message(child: const CircularProgressIndicator()),
-                  error: (error, _) => _message(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          error is CustomException
-                              ? error.detail
-                              : '오답노트를 불러오지 못했어요.',
-                          textAlign: TextAlign.center,
-                          style: AppTextStyle.medium(
-                            16,
-                            22.4,
-                          ).copyWith(color: AppColor.secondaryText),
-                        ),
-                        TextButton(
-                          onPressed: () => onRetry(ref),
-                          child: const Text('다시 시도'),
-                        ),
-                      ],
-                    ),
-                  ),
-                  data: (items) {
-                    final visible = answersForMaterial(items, materialId);
-                    if (visible.isEmpty) {
-                      return _message(
-                        child: Text(
-                          '학습 데이터가 더 필요해요',
-                          style: AppTextStyle.medium(
-                            16,
-                            22.4,
-                          ).copyWith(color: AppColor.disabledText),
-                        ),
-                      );
-                    }
-                    return ListView.builder(
-                      key: const PageStorageKey('wrong_answers'),
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      itemCount: visible.length,
-                      itemBuilder: (context, index) => _WrongAnswerTile(
-                        item: visible[index],
-                        onTap: () =>
-                            onQuestionTapped(ref, visible[index], opening),
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-          ],
-        ),
+  Widget buildPage(BuildContext context, WidgetRef ref) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: const Column(
+        children: [
+          _WrongAnswersAppBar(),
+          SizedBox(height: 8),
+          _WrongAnswerFilters(),
+          SizedBox(height: 16),
+          Expanded(child: _WrongAnswerList()),
+        ],
       ),
-    );
-  }
-
-  Widget _message({required Widget child}) => ListView(
-    physics: const AlwaysScrollableScrollPhysics(),
-    children: [
-      Padding(
-        padding: const EdgeInsets.all(24),
-        child: Center(child: child),
-      ),
-    ],
+    ),
   );
 }

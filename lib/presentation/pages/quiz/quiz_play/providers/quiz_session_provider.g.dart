@@ -45,7 +45,7 @@ final class QuizSessionProvider
   }
 }
 
-String _$quizSessionHash() => r'80a1cf3a34f540bd38fb560b2aae09452e077e60';
+String _$quizSessionHash() => r'2e6249b4527c34cc2c9ae134f04aaf0fa130b2f6';
 
 abstract class _$QuizSession extends $Notifier<QuizSessionData> {
   QuizSessionData build();

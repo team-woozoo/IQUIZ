@@ -1,5 +1,3 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:hooks_riverpod/misc.dart' show ProviderException;
 import 'package:iquiz/presentation/pages/splash/providers/splash_animation.dart';
@@ -23,11 +21,4 @@ mixin class SplashState {
         ? '서버 연결 설정을 확인하지 못했습니다.\n잠시 후 다시 시도해 주세요.'
         : '앱을 시작하지 못했습니다.\n네트워크 연결을 확인한 뒤 다시 시도해 주세요.';
   }
-
-  /// 스플래시 재생용 애니메이션 컨트롤러를 생성
-  /// 접근성 설정으로 재생 시간이 단축돼도 최소 노출 시간을 유지
-  AnimationController useSplashController() => useAnimationController(
-    // 접근성 설정으로 재생 시간이 단축돼도 최소 노출 시간을 유지
-    animationBehavior: AnimationBehavior.preserve,
-  );
 }

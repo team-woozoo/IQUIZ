@@ -1,13 +1,13 @@
 part of '../quiz_result_page.dart';
 
-class _QuizResultActions extends StatelessWidget
+class _QuizResultActions extends ConsumerWidget
     with QuizResultEvent, QuizResultState {
-  const _QuizResultActions({required this.data});
-  final QuizResultRouteArg data;
+  const _QuizResultActions();
 
   @override
-  Widget build(BuildContext context) {
-    final feedback = insight(data);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final data = resultData(ref)!;
+    final feedback = insight(ref);
     return BaseBottomNavigationBar.horizontal(
       blurred: false,
       primary: BottomNavigationAction(

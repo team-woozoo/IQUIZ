@@ -45,7 +45,7 @@ final class QuizUploadFormProvider
   }
 }
 
-String _$quizUploadFormHash() => r'2e4468e7863a8e2a4ce32b0b34c1a4cbad48e2cc';
+String _$quizUploadFormHash() => r'be72bee8fa6a398a710febb90a14242b74fecfed';
 
 abstract class _$QuizUploadForm extends $Notifier<QuizUploadFormData> {
   QuizUploadFormData build();

@@ -2,11 +2,11 @@ part of '../profile_page.dart';
 
 class _ProfileLearningAnalysis extends ConsumerWidget
     with ProfileState, ProfileEvent {
-  const _ProfileLearningAnalysis({required this.nickname});
-  final String nickname;
+  const _ProfileLearningAnalysis();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final nickname = profileUser(ref)?.nickname ?? '학습자';
     final scores = scoresAsync(ref);
     return ColoredBox(
       color: AppColor.surfaceSubtle,

@@ -12,6 +12,7 @@ import 'package:iquiz/presentation/widgets/base_page.dart';
 import 'package:iquiz/presentation/widgets/button/base_bottom_navigation_bar.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+part 'widgets/quiz_result_header.p.dart';
 part 'widgets/quiz_result_missing.p.dart';
 part 'widgets/quiz_result_summary.p.dart';
 part 'widgets/quiz_result_questions.p.dart';
@@ -32,45 +33,25 @@ class QuizResultPage extends BasePage with QuizResultState, QuizResultEvent {
 
   @override
   Widget buildPage(BuildContext context, WidgetRef ref) {
-    final data = resultData(ref);
-    if (data == null) return _QuizResultMissing(quizId: quizId);
+    if (resultData(ref) == null) return _QuizResultMissing(quizId: quizId);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: LayoutBuilder(
           builder: (context, constraints) => Column(
             children: [
-              Expanded(
+              const Expanded(
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _QuizResultHeader(),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '모든 문제를 풀었어요!',
-                              style: AppTextStyle.semiBold(28, 36.4),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              data.materialTitle ?? '학습 결과',
-                              style: AppTextStyle.reqular(
-                                15,
-                                21.75,
-                              ).copyWith(color: AppColor.secondaryText),
-                            ),
-                          ],
-                        ),
+                        padding: EdgeInsets.symmetric(vertical: 31),
+                        child: _QuizResultSummary(),
                       ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 31),
-                        child: _QuizResultSummary(data: data),
-                      ),
-                      _QuizResultQuestions(data: data),
-                      const SizedBox(height: 24),
+                      _QuizResultQuestions(),
+                      SizedBox(height: 24),
                     ],
                   ),
                 ),
@@ -79,7 +60,7 @@ class QuizResultPage extends BasePage with QuizResultState, QuizResultEvent {
                 constraints: BoxConstraints(
                   maxHeight: constraints.maxHeight * 0.62,
                 ),
-                child: _QuizResultActions(data: data),
+                child: const _QuizResultActions(),
               ),
             ],
           ),

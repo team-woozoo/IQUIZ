@@ -3,8 +3,14 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:iquiz/app/router/router.dart';
 import 'package:iquiz/features/quiz/repositories/entities/wrong_answer_entity.dart';
 import 'package:iquiz/presentation/pages/wrong_answers/providers/my_wrong_answers_provider.dart';
+import 'package:iquiz/presentation/pages/wrong_answers/providers/selected_wrong_answer_material_provider.dart';
 
 mixin class WrongAnswersEvent {
+  /// 선택한 자료 필터를 변경
+  void onMaterialSelected(WidgetRef ref, int? materialId) => ref
+      .read(selectedWrongAnswerMaterialProvider.notifier)
+      .select(materialId);
+
   /// 미해결 오답 목록을 무효화해 조회를 다시 시도
   void onRetry(WidgetRef ref) => ref.invalidate(myWrongAnswersProvider);
 

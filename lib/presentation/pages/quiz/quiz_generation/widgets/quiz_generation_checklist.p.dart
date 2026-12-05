@@ -7,14 +7,14 @@ const _generationSteps = {
   QuizGenerationStatus.processing: '문제와 해설을 만들고 있어요',
 };
 
-class _GenerationChecklist extends StatelessWidget {
-  const _GenerationChecklist({required this.generation, required this.onRetry});
-
-  final QuizGenerationState generation;
-  final VoidCallback onRetry;
+class _GenerationChecklist extends ConsumerWidget
+    with QuizGenerationPageState, QuizGenerationEvent {
+  const _GenerationChecklist({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final request = activeRequest(ref);
+    final generation = generationState(ref);
     final failed = generation.status == QuizGenerationStatus.failed;
     final currentStatus = generation.failedAt ?? generation.status;
     final visibleSteps = _generationSteps.entries.where(
@@ -24,7 +24,10 @@ class _GenerationChecklist extends StatelessWidget {
     );
     return QuizUploadActionLayout(
       action: failed
-          ? QuizUploadAction(label: generation.retryLabel, onPressed: onRetry)
+          ? QuizUploadAction(
+              label: generation.retryLabel,
+              onPressed: () => onRetryTapped(ref, request, generation),
+            )
           : null,
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(

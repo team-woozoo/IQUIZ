@@ -41,7 +41,7 @@ final class SignUpFormProvider
   }
 }
 
-String _$signUpFormHash() => r'60b62ca909be5befcbc7bf9a3d5e630a9e092bf5';
+String _$signUpFormHash() => r'0421ce6cd90999882bec3a909b91459d453da1b3';
 
 abstract class _$SignUpForm extends $Notifier<SignUpFormData> {
   SignUpFormData build();

@@ -1,13 +1,12 @@
 part of '../quiz_result_page.dart';
 
-class _QuizResultQuestions extends StatelessWidget with QuizResultState {
-  const _QuizResultQuestions({required this.data});
-  final QuizResultRouteArg data;
+class _QuizResultQuestions extends ConsumerWidget with QuizResultState {
+  const _QuizResultQuestions();
 
   @override
-  Widget build(BuildContext context) => Column(
+  Widget build(BuildContext context, WidgetRef ref) => Column(
     children: [
-      for (final concept in conceptResults(data))
+      for (final concept in conceptResults(ref))
         Container(
           decoration: const BoxDecoration(
             border: Border(bottom: BorderSide(color: AppColor.divider)),

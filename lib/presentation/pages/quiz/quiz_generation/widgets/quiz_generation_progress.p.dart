@@ -1,22 +1,16 @@
 part of '../quiz_generation_page.dart';
 
-class _QuizGenerationProgress extends StatelessWidget {
-  const _QuizGenerationProgress({
-    super.key,
-    required this.generation,
-    required this.onRetry,
-    required this.onPlay,
-  });
-
-  final QuizGenerationState generation;
-  final VoidCallback onRetry;
-  final VoidCallback? onPlay;
+class _QuizGenerationProgress extends ConsumerWidget
+    with QuizGenerationPageState {
+  const _QuizGenerationProgress();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final request = activeRequest(ref);
+    final generation = generationState(ref);
     if (generation.status == QuizGenerationStatus.done) {
-      return _GenerationCompleteScreen(onPlay: onPlay);
+      return _GenerationCompleteScreen(key: ObjectKey(request));
     }
-    return _GenerationChecklist(generation: generation, onRetry: onRetry);
+    return _GenerationChecklist(key: ObjectKey(request));
   }
 }

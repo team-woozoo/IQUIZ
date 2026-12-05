@@ -2,6 +2,7 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:iquiz/features/quiz/repositories/entities/study_material_entity.dart';
 import 'package:iquiz/features/quiz/repositories/entities/wrong_answer_entity.dart';
 import 'package:iquiz/presentation/pages/wrong_answers/providers/my_wrong_answers_provider.dart';
+import 'package:iquiz/presentation/pages/wrong_answers/providers/selected_wrong_answer_material_provider.dart';
 import 'package:iquiz/presentation/providers/material/material_providers.dart';
 
 mixin class WrongAnswersState {
@@ -13,19 +14,23 @@ mixin class WrongAnswersState {
   AsyncValue<List<StudyMaterialEntity>> materialsAsync(WidgetRef ref) =>
       ref.watch(myMaterialsProvider);
 
-  /// [materials]와 [answers]를 합쳐 자료 ID별 제목을 구성
-  /// 자료 목록에 없는 항목도 오답 정보로 보완하며 같은 ID는 오답의 제목을 사용
-  Map<int, String> materialTitles(
-    AsyncValue<List<StudyMaterialEntity>> materials,
-    AsyncValue<List<WrongAnswerEntity>> answers,
-  ) => {
+  /// 학습 자료와 오답을 합쳐 자료 ID별 제목 맵을 구성
+  Map<int, String> availableMaterials(WidgetRef ref) => {
     for (final material
-        in materials.asData?.value ?? const <StudyMaterialEntity>[])
+        in materialsAsync(ref).asData?.value ?? const <StudyMaterialEntity>[])
       material.materialId: material.title,
-    for (final answer in answers.asData?.value ?? const <WrongAnswerEntity>[])
+    for (final answer
+        in answersAsync(ref).asData?.value ?? const <WrongAnswerEntity>[])
       answer.materialId: answer.materialTitle,
   };
 
+  /// 현재 선택된 자료 필터 ID를 구독 (유효하지 않으면 null)
+  int? selectedMaterialId(WidgetRef ref) {
+    final selected = ref.watch(selectedWrongAnswerMaterialProvider);
+    return availableMaterials(ref).containsKey(selected) ? selected : null;
+  }
+
+  /// [items]에서 [materialId]에 해당하는 오답만 반환
   List<WrongAnswerEntity> answersForMaterial(
     List<WrongAnswerEntity> items,
     int? materialId,
