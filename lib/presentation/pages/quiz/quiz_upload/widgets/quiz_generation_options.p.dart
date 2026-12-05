@@ -9,31 +9,25 @@ const _questionCountDescription = '복습할 범위와 풀고 싶은 문제 수�
 
 enum _PdfAction { replace, choosePages }
 
-class _QuizGenerationOptions extends StatelessWidget {
-  const _QuizGenerationOptions({
-    required this.form,
-    required this.argument,
-    required this.onSelectPdf,
-    required this.onOpenScope,
-    required this.onUpload,
-  });
+class _QuizGenerationOptions extends ConsumerWidget
+    with QuizUploadState, QuizUploadEvent {
+  const _QuizGenerationOptions({required this.onOpenScope});
 
-  final QuizUploadFormState form;
-  final QuizUploadRouteArg argument;
-  final Future<void> Function() onSelectPdf;
   final VoidCallback onOpenScope;
-  final VoidCallback? onUpload;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final argument = routeArg(ref);
+    final form = uploadForm(ref);
     final source = argument.source;
     final isPdf = source == QuizUploadSource.pdf;
     final isConcept = source == QuizUploadSource.concept;
-    final selecting = form.selectingFile.value;
-    final pdf = form.selectedPdf.value;
-    final format = form.format.value;
-    final difficulty = form.difficulty.value;
-    final count = form.questionCount.value;
+    final selecting = form.selectingFile;
+    final pdf = form.selectedPdf;
+    final format = form.format;
+    final difficulty = form.difficulty;
+    final count = form.questionCount;
+    final options = uploadOptions(ref);
     return QuizUploadActionLayout(
       action: QuizUploadAction(
         label: switch (source) {
@@ -41,7 +35,9 @@ class _QuizGenerationOptions extends StatelessWidget {
           QuizUploadSource.material => '문제 생성',
           QuizUploadSource.concept => '약점 문제 5개 생성',
         },
-        onPressed: onUpload,
+        onPressed: options == null
+            ? null
+            : () => unawaited(onUpload(ref, options)),
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
@@ -75,7 +71,9 @@ class _QuizGenerationOptions extends StatelessWidget {
               icon: 'upload_source',
               iconColor: const Color(0xFFE1615A),
               configured: !isPdf || pdf != null,
-              onTap: isPdf && !selecting ? () => _selectPdf(context) : null,
+              onTap: isPdf && !selecting
+                  ? () => _selectPdf(context, ref, pdf)
+                  : null,
             ),
             _UploadSettingRow(
               key: const ValueKey('upload_format'),
@@ -86,7 +84,7 @@ class _QuizGenerationOptions extends StatelessWidget {
               icon: 'upload_format',
               iconColor: const Color(0xFF5A9BE1),
               configured: format != null,
-              onTap: selecting ? null : () => _selectFormat(context),
+              onTap: selecting ? null : () => _selectFormat(context, ref, format),
             ),
             _UploadSettingRow(
               key: const ValueKey('upload_difficulty'),
@@ -95,7 +93,9 @@ class _QuizGenerationOptions extends StatelessWidget {
               icon: 'upload_difficulty',
               iconColor: const Color(0xFFE1B65A),
               configured: difficulty != null,
-              onTap: selecting ? null : () => _selectDifficulty(context),
+              onTap: selecting
+                  ? null
+                  : () => _selectDifficulty(context, ref, difficulty),
             ),
             if (isPdf)
               _UploadSettingRow(
@@ -105,7 +105,9 @@ class _QuizGenerationOptions extends StatelessWidget {
                 icon: 'upload_count',
                 iconColor: const Color(0xFFA0E15A),
                 configured: count != null,
-                onTap: selecting ? null : () => _selectQuestionCount(context),
+                onTap: selecting
+                    ? null
+                    : () => _selectQuestionCount(context, ref, count),
               ),
           ],
         ),
@@ -113,14 +115,18 @@ class _QuizGenerationOptions extends StatelessWidget {
     );
   }
 
-  Future<void> _selectPdf(BuildContext context) async {
-    final action = form.selectedPdf.value == null
+  Future<void> _selectPdf(
+    BuildContext context,
+    WidgetRef ref,
+    SelectedQuizPdf? pdf,
+  ) async {
+    final action = pdf == null
         ? _PdfAction.replace
         : await AppModalBottomSheet.show<_PdfAction>(
             context,
             (sheetContext) => AppModalBottomSheet(
               title: '업로드한 자료',
-              subtitle: form.selectedPdf.value?.fileName,
+              subtitle: pdf.fileName,
               actions: const AppModalBottomSheetActions(),
               child: Column(
                 children: [
@@ -142,7 +148,7 @@ class _QuizGenerationOptions extends StatelessWidget {
     if (!context.mounted) return;
     switch (action) {
       case _PdfAction.replace:
-        await onSelectPdf();
+        await onSelectPdf(ref);
       case _PdfAction.choosePages:
         onOpenScope();
       case null:
@@ -150,13 +156,17 @@ class _QuizGenerationOptions extends StatelessWidget {
     }
   }
 
-  Future<void> _selectFormat(BuildContext context) async {
+  Future<void> _selectFormat(
+    BuildContext context,
+    WidgetRef ref,
+    QuizFormat? initial,
+  ) async {
     final result = await AppModalBottomSheet.show<QuizFormat>(
       context,
       (_) => _QuizOptionSelector<QuizFormat>(
         title: _formatTitle,
         subtitle: _formatDescription,
-        initial: form.format.value,
+        initial: initial,
         values: QuizFormat.values,
         labelOf: (format) => format.uploadLabel,
         descriptionOf: (format) => format.description,
@@ -166,30 +176,40 @@ class _QuizGenerationOptions extends StatelessWidget {
         ],
       ),
     );
-    if (context.mounted && result != null) form.format.value = result;
+    if (context.mounted && result != null) onFormatSelected(ref, result);
   }
 
-  Future<void> _selectDifficulty(BuildContext context) async {
+  Future<void> _selectDifficulty(
+    BuildContext context,
+    WidgetRef ref,
+    QuizDifficulty? initial,
+  ) async {
     final result = await AppModalBottomSheet.show<QuizDifficulty>(
       context,
       (_) => _QuizOptionSelector<QuizDifficulty>(
         title: _difficultyTitle,
         subtitle: _difficultyDescription,
-        initial: form.difficulty.value,
+        initial: initial,
         values: QuizDifficulty.values,
         labelOf: (difficulty) => difficulty.uploadLabel,
         descriptionOf: (difficulty) => difficulty.description,
       ),
     );
-    if (context.mounted && result != null) form.difficulty.value = result;
+    if (context.mounted && result != null) onDifficultySelected(ref, result);
   }
 
-  Future<void> _selectQuestionCount(BuildContext context) async {
+  Future<void> _selectQuestionCount(
+    BuildContext context,
+    WidgetRef ref,
+    int? initial,
+  ) async {
     final result = await AppModalBottomSheet.show<int>(
       context,
-      (_) => _QuizQuestionCountSelector(initial: form.questionCount.value),
+      (_) => _QuizQuestionCountSelector(initial: initial),
     );
-    if (context.mounted && result != null) form.questionCount.value = result;
+    if (context.mounted && result != null) {
+      onQuestionCountSelected(ref, result);
+    }
   }
 }
 

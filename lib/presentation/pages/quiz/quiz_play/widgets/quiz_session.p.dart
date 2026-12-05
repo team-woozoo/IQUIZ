@@ -1,27 +1,26 @@
 part of '../quiz_play_page.dart';
 
-class _QuizSession extends HookConsumerWidget
-    with QuizPlayState, QuizPlayEvent {
+class _QuizSession extends ConsumerWidget with QuizPlayState, QuizPlayEvent {
   const _QuizSession({super.key, required this.quiz, this.title});
   final QuizEntity quiz;
   final String? title;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final session = useSessionState();
+    final session = quizSession(ref);
     final submission = submissionAsync(ref);
-    final question = currentQuestion(quiz, session);
-    final selectedOptionId = session.answers.value[question.questionId];
+    final question = currentQuestion(ref, quiz);
+    final selectedOptionId = session.answers[question.questionId];
     final checked = selectedOptionId != null;
     final cognitiveType = question.cognitiveType;
-    final submitting = submission.isLoading || session.openingResult.value;
+    final submitting = submission.isLoading || session.openingResult;
     final errorMessage = submissionError(submission);
     return Center(
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 720),
         child: Column(
           children: [
-            _QuizQuestionHeader(quiz: quiz, session: session),
+            _QuizQuestionHeader(quiz: quiz),
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) => Scaffold(
@@ -31,7 +30,7 @@ class _QuizSession extends HookConsumerWidget
                   body: SizedBox.expand(
                     child: Builder(
                       builder: (context) => SingleChildScrollView(
-                        key: ValueKey(session.index.value),
+                        key: ValueKey(session.index),
                         // extendBody가 전달하는 하단 바 높이만큼 스크롤 여백을 확보한다.
                         padding: EdgeInsets.fromLTRB(
                           16,
@@ -55,7 +54,7 @@ class _QuizSession extends HookConsumerWidget
                                       : null,
                                 ),
                           onSelect: (optionId) => onOptionTapped(
-                            session,
+                            ref,
                             question.questionId,
                             optionId,
                           ),
@@ -72,17 +71,12 @@ class _QuizSession extends HookConsumerWidget
                             primary: BottomNavigationAction(
                               label: submitting
                                   ? '결과 저장 중...'
-                                  : isLast(quiz, session)
+                                  : isLast(ref, quiz)
                                   ? '결과 보기'
                                   : '다음 문제',
                               onPressed: submitting
                                   ? null
-                                  : () => onNextTapped(
-                                      ref,
-                                      quiz,
-                                      session,
-                                      title: title,
-                                    ),
+                                  : () => onNextTapped(ref, quiz, title: title),
                             ),
                             secondary: const BottomNavigationAction(
                               label: '문제 해설',

@@ -1,20 +1,20 @@
 part of '../sign_up_page.dart';
 
-class _SignUpActions extends HookConsumerWidget with SignUpEvent {
-  const _SignUpActions({required this.form});
-  final SignUpFormState form;
+class _SignUpActions extends HookConsumerWidget with SignUpState, SignUpEvent {
+  const _SignUpActions();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nickname = useValueListenable(form.nickname).text;
-    final email = useValueListenable(form.email).text;
-    final password = useValueListenable(form.password).text;
-    final confirmation = useValueListenable(form.confirmation).text;
+    final busy = isBusy(ref);
+    final nickname = useValueListenable(nicknameController(ref)).text;
+    final email = useValueListenable(emailController(ref)).text;
+    final password = useValueListenable(passwordController(ref)).text;
+    final confirmation = useValueListenable(confirmationController(ref)).text;
     final valid =
         validateNickname(nickname) == null &&
         validateEmail(email) == null &&
         validatePassword(password) == null &&
-        validateConfirmation(form, confirmation) == null;
+        validateConfirmation(ref, confirmation) == null;
     return Align(
       alignment: Alignment.bottomCenter,
       heightFactor: 1,
@@ -25,11 +25,9 @@ class _SignUpActions extends HookConsumerWidget with SignUpEvent {
           child: SizedBox(
             width: double.infinity,
             child: AuthSubmitButton(
-              label: form.busy.value ? '가입 중...' : '가입하기',
-              busy: form.busy.value,
-              onPressed: form.busy.value || !valid
-                  ? null
-                  : () => onSubmit(ref, form),
+              label: busy ? '가입 중...' : '가입하기',
+              busy: busy,
+              onPressed: busy || !valid ? null : () => onSubmit(ref),
             ),
           ),
         ),

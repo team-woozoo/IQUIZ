@@ -6,11 +6,9 @@ class _QuizUploadScaffold extends HookConsumerWidget
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final argument = routeArg(ref);
-    final form = useUploadState(argument.source);
+    final form = uploadForm(ref);
     final choosingScope = useState(false);
-    final scopePdf = choosingScope.value ? form.selectedPdf.value : null;
-    final canUpload = form.optionsFor(argument.source) != null;
+    final scopePdf = choosingScope.value ? form.selectedPdf : null;
 
     return PopScope(
       canPop: scopePdf == null,
@@ -37,20 +35,14 @@ class _QuizUploadScaffold extends HookConsumerWidget
                 child: scopePdf != null
                     ? _QuizScopeSelector(
                         pdf: scopePdf,
-                        pages: form.pages.value,
+                        pages: form.pages,
                         onConfirm: (pages) {
-                          form.pages.value = pages;
+                          onPagesConfirmed(ref, pages);
                           choosingScope.value = false;
                         },
                       )
                     : _QuizGenerationOptions(
-                        form: form,
-                        argument: argument,
-                        onSelectPdf: () => onSelectPdf(context, form),
                         onOpenScope: () => choosingScope.value = true,
-                        onUpload: canUpload
-                            ? () => unawaited(onUpload(context, form, argument))
-                            : null,
                       ),
               ),
             ],

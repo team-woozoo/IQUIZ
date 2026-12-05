@@ -1,23 +1,31 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
-
-/// 컨트롤러와 임시 입력 상태는 페이지의 Hook 수명주기에 맞춰 정리
-typedef SignInFormState = ({
-  GlobalKey<FormState> formKey,
-  TextEditingController emailController,
-  TextEditingController passwordController,
-  ValueNotifier<bool> busy,
-  ValueNotifier<Exception?> error,
-});
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/presentation/pages/sign_in/providers/sign_in_form_provider.dart';
 
 mixin class SignInState {
-  /// 초기 [email]과 함께 로그인 폼의 컨트롤러·진행 상태·오류 상태를 생성
-  /// build에서 항상 같은 순서로 호출하며 입력 상태는 Hook 수명주기에 맞춰 정리
-  SignInFormState useFormState({String? email}) => (
-    formKey: useMemoized(GlobalKey<FormState>.new),
-    emailController: useTextEditingController(text: email),
-    passwordController: useTextEditingController(),
-    busy: useState(false),
-    error: useState<Exception?>(null),
-  );
+  /// 로그인 폼 검증용 키
+  GlobalKey<FormState> signInFormKey(WidgetRef ref) {
+    ref.watch(signInFormProvider.select((_) => true));
+    return ref.read(signInFormProvider.notifier).formKey;
+  }
+
+  /// 이메일 입력 컨트롤러
+  TextEditingController emailController(WidgetRef ref) {
+    ref.watch(signInFormProvider.select((_) => true));
+    return ref.read(signInFormProvider.notifier).emailController;
+  }
+
+  /// 비밀번호 입력 컨트롤러
+  TextEditingController passwordController(WidgetRef ref) {
+    ref.watch(signInFormProvider.select((_) => true));
+    return ref.read(signInFormProvider.notifier).passwordController;
+  }
+
+  /// 로그인 요청 진행 여부
+  bool isBusy(WidgetRef ref) =>
+      ref.watch(signInFormProvider.select((form) => form.busy));
+
+  /// 로그인 요청 실패 오류
+  Exception? formError(WidgetRef ref) =>
+      ref.watch(signInFormProvider.select((form) => form.error));
 }

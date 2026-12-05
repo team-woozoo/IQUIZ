@@ -1,15 +1,8 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:iquiz/features/learning_profile/repositories/enums/cognitive_type.enum.dart';
 import 'package:iquiz/features/quiz/repositories/entities/quiz_question_entity.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_result/providers/quiz_concept_result.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_result/providers/quiz_result_route_arg.dart';
-
-typedef QuizConceptResult = ({
-  String name,
-  int questionCount,
-  List<int> pages,
-  int wrong,
-  int unchecked,
-});
 
 mixin class QuizResultState {
   /// 현재 결과 화면에 주입된 퀴즈·채점 결과·제출 답안을 구독
@@ -34,7 +27,7 @@ mixin class QuizResultState {
     }
     final result = [
       for (final entry in grouped.entries)
-        (
+        QuizConceptResult(
           name: entry.key,
           questionCount: entry.value.length,
           pages: {

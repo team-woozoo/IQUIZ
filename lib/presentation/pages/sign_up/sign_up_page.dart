@@ -38,21 +38,21 @@ class SignUpPage extends BasePage with SignUpState {
 
   @override
   Widget buildPage(BuildContext context, WidgetRef ref) {
-    final form = useFormState();
+    final error = formError(ref);
     return Column(
       children: [
         Expanded(
           child: AuthForm(
             child: AutofillGroup(
               child: Form(
-                key: form.formKey,
+                key: signUpFormKey(ref),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _SignUpFields(form: form),
-                    if (form.error.value != null) ...[
+                    const _SignUpFields(),
+                    if (error != null) ...[
                       const SizedBox(height: 20),
-                      AuthErrorText(form.error.value),
+                      AuthErrorText(error),
                     ],
                   ],
                 ),
@@ -60,7 +60,7 @@ class SignUpPage extends BasePage with SignUpState {
             ),
           ),
         ),
-        _SignUpActions(form: form),
+        const _SignUpActions(),
       ],
     );
   }
