@@ -4,9 +4,12 @@ abstract final class AppColor {
   static const white = Color(0xFFFFFFFF);
   static const white87 = Color(0xDEFFFFFF);
 
+  static const sheetAccent = Color(0xFFAD36E3);
+  static const sheetDisabled = Color(0xFFF6EAFC);
+
   static const dark = Color(0xFF111111);
   static const iconColor = Color(0xFF2A2A37);
-  static const brandColor = Color(0xFF9433FC);
+  static const brandColor = Color(0xFFAD36E3);
   static const primaryAction = brandColor;
   static const secondarybrandColor = Color(0xFFA877DC);
   static const secondaryText = Color(0xFF767676);

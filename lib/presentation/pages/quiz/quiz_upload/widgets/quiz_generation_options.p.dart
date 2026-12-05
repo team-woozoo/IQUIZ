@@ -1,53 +1,53 @@
 part of '../quiz_upload_page.dart';
 
-extension _QuizUploadSourceLabel on QuizUploadSource {
-  String get actionLabel => switch (this) {
-    QuizUploadSource.pdf => '업로드',
-    QuizUploadSource.material => '문제 생성',
-    QuizUploadSource.concept => '약점 문제 5개 생성',
-  };
+const _formatTitle = '문제 유형 선택';
+const _formatDescription = '유형에 맞는 문제를 생성해보세요';
+const _difficultyTitle = '문제 난이도 선택';
+const _difficultyDescription = '기본 개념을 복습하거나, 응용 문제에 도전해 보세요.';
+const _questionCountTitle = '문제 수 선택';
+const _questionCountDescription = '복습할 범위와 풀고 싶은 문제 수를 정해요.';
 
-  String get sectionTitle => switch (this) {
-    QuizUploadSource.pdf => '파일 업로드',
-    QuizUploadSource.material => '학습 자료',
-    QuizUploadSource.concept => '복습할 개념',
-  };
-}
+enum _PdfAction { replace, choosePages }
 
 class _QuizGenerationOptions extends StatelessWidget {
   const _QuizGenerationOptions({
     required this.form,
     required this.argument,
     required this.onSelectPdf,
-    required this.onOpen,
+    required this.onOpenScope,
     required this.onUpload,
   });
+
   final QuizUploadFormState form;
   final QuizUploadRouteArg argument;
-  final VoidCallback onSelectPdf;
-  final ValueChanged<_UploadScreen> onOpen;
-  final VoidCallback onUpload;
+  final Future<void> Function() onSelectPdf;
+  final VoidCallback onOpenScope;
+  final VoidCallback? onUpload;
 
   @override
   Widget build(BuildContext context) {
     final source = argument.source;
-    final canChooseFile = source == QuizUploadSource.pdf;
+    final isPdf = source == QuizUploadSource.pdf;
     final isConcept = source == QuizUploadSource.concept;
-    final selectingFile = form.selectingFile.value;
+    final selecting = form.selectingFile.value;
     final pdf = form.selectedPdf.value;
-    final hasSource = !canChooseFile || pdf != null;
-    final difficulty = form.difficulty.value;
     final format = form.format.value;
-    final pages = form.pages.value;
-    return _UploadActionLayout(
-      action: _UploadBottomAction(
-        label: source.actionLabel,
-        onPressed: hasSource && !selectingFile ? onUpload : null,
+    final difficulty = form.difficulty.value;
+    final count = form.questionCount.value;
+    return QuizUploadActionLayout(
+      action: QuizUploadAction(
+        label: switch (source) {
+          QuizUploadSource.pdf => '업로드',
+          QuizUploadSource.material => '문제 생성',
+          QuizUploadSource.concept => '약점 문제 5개 생성',
+        },
+        onPressed: onUpload,
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-          top: 10,
-          bottom: BaseBottomNavigationBar.overlayHeight + 16,
+          top: 16,
+          // 설정 항목이 버튼에 가리지 않도록 하단 바 높이와 바 아래 여백 14를 확보한다.
+          bottom: 52 + (AppSize.bottomInsetOf(context) + 10) * 2 + 14,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -56,54 +56,56 @@ class _QuizGenerationOptions extends StatelessWidget {
               title: isConcept ? '약점 문제 생성' : '문제 생성',
               subtitle: isConcept ? '선택한 개념으로 문제 5개를 만들어요' : '맞춤 문제를 생성해보세요',
             ),
-            const SizedBox(height: 31),
-            _SettingsSectionTitle(source.sectionTitle),
-            const SizedBox(height: 12),
+            const SizedBox(height: 15),
             _UploadSettingRow(
               key: const ValueKey('upload_file'),
-              title: _sourceTitle(source, pdf),
-              subtitle: switch (source) {
-                QuizUploadSource.concept => '이 개념이 나온 페이지로 문제를 생성해요',
-                QuizUploadSource.material => '현재 자료로 문제를 생성해요',
-                QuizUploadSource.pdf =>
-                  pdf == null ? '파일을 업로드해주세요' : _selectedDate(pdf.selectedAt),
+              title: switch (source) {
+                QuizUploadSource.pdf => '자료 업로드',
+                QuizUploadSource.material => '학습 자료',
+                QuizUploadSource.concept => '복습할 개념',
               },
-              showPdfIcon: !isConcept,
-              showChevron: canChooseFile,
-              onTap: canChooseFile && !selectingFile ? onSelectPdf : null,
+              subtitle: switch (source) {
+                QuizUploadSource.pdf =>
+                  selecting
+                      ? 'PDF 선택 중...'
+                      : pdf?.fileName ?? '원하시는 자료를 업로드해주세요',
+                QuizUploadSource.material => argument.materialTitle ?? '학습 자료',
+                QuizUploadSource.concept => argument.conceptName ?? '약한 개념',
+              },
+              icon: 'upload_source',
+              iconColor: const Color(0xFFE1615A),
+              configured: !isPdf || pdf != null,
+              onTap: isPdf && !selecting ? () => _selectPdf(context) : null,
             ),
-            const SizedBox(height: 31),
-            const _SettingsSectionTitle('문제 설정'),
-            const SizedBox(height: 12),
             _UploadSettingRow(
               key: const ValueKey('upload_format'),
-              title: '문제 유형',
-              subtitle: _optionLabel(
-                format.uploadLabel,
-                isDefault: format == QuizUploadState.defaultFormat,
-              ),
-              onTap: selectingFile ? null : () => onOpen(_UploadScreen.format),
+              title: _formatTitle,
+              subtitle: format == QuizFormat.ox
+                  ? 'OX퀴즈'
+                  : format?.uploadLabel ?? _formatDescription,
+              icon: 'upload_format',
+              iconColor: const Color(0xFF5A9BE1),
+              configured: format != null,
+              onTap: selecting ? null : () => _selectFormat(context),
             ),
             _UploadSettingRow(
               key: const ValueKey('upload_difficulty'),
-              title: '난이도',
-              subtitle: _optionLabel(
-                difficulty.uploadLabel,
-                isDefault: difficulty == QuizUploadState.defaultDifficulty,
-              ),
-              onTap: selectingFile
-                  ? null
-                  : () => onOpen(_UploadScreen.difficulty),
+              title: _difficultyTitle,
+              subtitle: difficulty?.uploadLabel ?? _difficultyDescription,
+              icon: 'upload_difficulty',
+              iconColor: const Color(0xFFE1B65A),
+              configured: difficulty != null,
+              onTap: selecting ? null : () => _selectDifficulty(context),
             ),
-            if (canChooseFile)
+            if (isPdf)
               _UploadSettingRow(
                 key: const ValueKey('upload_count'),
-                title: '문제 수',
-                subtitle: [
-                  '${QuizUploadState.defaultQuestionCount}개 (기본값)',
-                  if (pages != null) '${pages.length}페이지 선택',
-                ].join(' · '),
-                onTap: selectingFile ? null : () => onOpen(_UploadScreen.scope),
+                title: _questionCountTitle,
+                subtitle: count?.toString() ?? _questionCountDescription,
+                icon: 'upload_count',
+                iconColor: const Color(0xFFA0E15A),
+                configured: count != null,
+                onTap: selecting ? null : () => _selectQuestionCount(context),
               ),
           ],
         ),
@@ -111,40 +113,84 @@ class _QuizGenerationOptions extends StatelessWidget {
     );
   }
 
-  String _sourceTitle(QuizUploadSource source, SelectedQuizPdf? pdf) =>
-      switch (source) {
-        QuizUploadSource.concept => argument.conceptName ?? '약한 개념',
-        QuizUploadSource.material => argument.materialTitle ?? '학습 자료',
-        QuizUploadSource.pdf => switch ((form.selectingFile.value, pdf)) {
-          (true, _) => 'PDF 선택 중...',
-          (_, final file?) => _pdfTitle(file.fileName),
-          _ => '파일을 업로드해주세요',
-        },
-      };
+  Future<void> _selectPdf(BuildContext context) async {
+    final action = form.selectedPdf.value == null
+        ? _PdfAction.replace
+        : await AppModalBottomSheet.show<_PdfAction>(
+            context,
+            (sheetContext) => AppModalBottomSheet(
+              title: '업로드한 자료',
+              subtitle: form.selectedPdf.value?.fileName,
+              actions: const AppModalBottomSheetActions(),
+              child: Column(
+                children: [
+                  ListTile(
+                    title: const Text('자료 변경'),
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(_PdfAction.replace),
+                  ),
+                  ListTile(
+                    title: const Text('출제 범위 선택'),
+                    onTap: () =>
+                        Navigator.of(sheetContext).pop(_PdfAction.choosePages),
+                  ),
+                ],
+              ),
+            ),
+          );
 
-  String _pdfTitle(String fileName) => fileName.toLowerCase().endsWith('.pdf')
-      ? fileName.substring(0, fileName.length - 4)
-      : fileName;
-
-  String _optionLabel(String label, {required bool isDefault}) =>
-      isDefault ? '$label (기본값)' : label;
-
-  String _selectedDate(DateTime date) {
-    final day = DateFormat('M월 d일').format(date);
-    final period = date.hour < 12 ? '오전' : '오후';
-    final time = DateFormat('h:mm').format(date);
-    return '$day $period $time';
+    if (!context.mounted) return;
+    switch (action) {
+      case _PdfAction.replace:
+        await onSelectPdf();
+      case _PdfAction.choosePages:
+        onOpenScope();
+      case null:
+        break;
+    }
   }
-}
 
-class _SettingsSectionTitle extends StatelessWidget {
-  const _SettingsSectionTitle(this.title);
-  final String title;
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    child: Text(title, style: AppTextStyle.semiBold(18, 25.2)),
-  );
+  Future<void> _selectFormat(BuildContext context) async {
+    final result = await AppModalBottomSheet.show<QuizFormat>(
+      context,
+      (_) => _QuizOptionSelector<QuizFormat>(
+        title: _formatTitle,
+        subtitle: _formatDescription,
+        initial: form.format.value,
+        values: QuizFormat.values,
+        labelOf: (format) => format.uploadLabel,
+        descriptionOf: (format) => format.description,
+        unavailable: const [
+          _UploadChoice(title: '빈칸 채우기', description: '빈칸에 들어갈 단어나 표현을 써요.'),
+          _UploadChoice(title: '서술형', description: '질문에 대한 답을 문장으로 써요.'),
+        ],
+      ),
+    );
+    if (context.mounted && result != null) form.format.value = result;
+  }
+
+  Future<void> _selectDifficulty(BuildContext context) async {
+    final result = await AppModalBottomSheet.show<QuizDifficulty>(
+      context,
+      (_) => _QuizOptionSelector<QuizDifficulty>(
+        title: _difficultyTitle,
+        subtitle: _difficultyDescription,
+        initial: form.difficulty.value,
+        values: QuizDifficulty.values,
+        labelOf: (difficulty) => difficulty.uploadLabel,
+        descriptionOf: (difficulty) => difficulty.description,
+      ),
+    );
+    if (context.mounted && result != null) form.difficulty.value = result;
+  }
+
+  Future<void> _selectQuestionCount(BuildContext context) async {
+    final result = await AppModalBottomSheet.show<int>(
+      context,
+      (_) => _QuizQuestionCountSelector(initial: form.questionCount.value),
+    );
+    if (context.mounted && result != null) form.questionCount.value = result;
+  }
 }
 
 class _UploadSettingRow extends StatelessWidget {
@@ -152,64 +198,76 @@ class _UploadSettingRow extends StatelessWidget {
     super.key,
     required this.title,
     required this.subtitle,
+    required this.icon,
+    required this.iconColor,
+    required this.configured,
     required this.onTap,
-    this.showPdfIcon = false,
-    this.showChevron = true,
   });
+
   final String title;
   final String subtitle;
+  final String icon;
+  final Color iconColor;
+  final bool configured;
   final VoidCallback? onTap;
-  final bool showPdfIcon;
-  final bool showChevron;
 
   @override
-  Widget build(BuildContext context) => Material(
-    color: AppColor.white,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            if (showPdfIcon) ...[
-              Container(
-                width: 44,
-                height: 44,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: AppColor.splashBackground),
+  Widget build(BuildContext context) => InkWell(
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(bottom: BorderSide(color: AppColor.divider)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 9),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: AppTextStyle.medium(18, 25.2).copyWith(
+                        color: configured
+                            ? AppColor.dark
+                            : AppColor.secondaryText,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyle.reqular(16, 22.4).copyWith(
+                        color: configured
+                            ? AppColor.secondaryText
+                            : AppColor.disabledText,
+                      ),
+                    ),
+                  ],
                 ),
-                child: SvgPicture.asset('assets/icons/upload_pdf.svg'),
               ),
               const SizedBox(width: 12),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyle.medium(16, 22.4),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(15),
+                  color: configured ? iconColor : const Color(0xFFEAEAEF),
+                ),
+                child: SizedBox.square(
+                  dimension: 36,
+                  child: Center(
+                    child: SvgPicture.asset(
+                      'assets/icons/$icon.svg',
+                      excludeFromSemantics: true,
+                    ),
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: AppTextStyle.reqular(
-                      14,
-                      19.6,
-                    ).copyWith(color: AppColor.secondaryText),
-                  ),
-                ],
+                ),
               ),
-            ),
-            if (showChevron) ...[
-              const SizedBox(width: 10),
-              SvgPicture.asset('assets/icons/upload_chevron.svg'),
             ],
-          ],
+          ),
         ),
       ),
     ),

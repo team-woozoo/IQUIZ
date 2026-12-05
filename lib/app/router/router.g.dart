@@ -15,6 +15,7 @@ List<RouteBase> get $appRoutes => [
   $materialDetailRoute,
   $noticeRoute,
   $uploadRoute,
+  $quizGenerationRoute,
 ];
 
 RouteBase get $wrongAnswersRoute => GoRouteData.$route(
@@ -391,4 +392,36 @@ T? _$convertMapValue<T>(
 ) {
   final value = map[key];
   return value == null ? null : converter(value);
+}
+
+RouteBase get $quizGenerationRoute => GoRouteData.$route(
+  path: '/upload/generation',
+  name: 'quizGeneration',
+  hasOverriddenOnExit: false,
+  factory: $QuizGenerationRoute._fromState,
+);
+
+mixin $QuizGenerationRoute on GoRouteData {
+  static QuizGenerationRoute _fromState(GoRouterState state) =>
+      QuizGenerationRoute($extra: state.extra as QuizGenerationRouteArg?);
+
+  QuizGenerationRoute get _self => this as QuizGenerationRoute;
+
+  @override
+  String get location => GoRouteData.$location('/upload/generation');
+
+  @override
+  void go(BuildContext context) => context.go(location, extra: _self.$extra);
+
+  @override
+  Future<T?> push<T>(BuildContext context) =>
+      context.push<T>(location, extra: _self.$extra);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location, extra: _self.$extra);
+
+  @override
+  void replace(BuildContext context) =>
+      context.replace(location, extra: _self.$extra);
 }

@@ -80,7 +80,7 @@ abstract class BasePage extends HookConsumerWidget {
                   color: statusBarColor,
                   child: wrapWithSafeArea
                       ? SafeArea(
-                          bottom: setBotomSafeArea,
+                          bottom: setBottomSafeArea,
                           top: setTopSafeArea,
                           child: _buildScaffold(context, pageRef),
                         )
@@ -169,7 +169,7 @@ abstract class BasePage extends HookConsumerWidget {
   bool get preventAutoUnfocus => false;
 
   @protected
-  bool get setBotomSafeArea => true;
+  bool get setBottomSafeArea => true;
 
   @protected
   bool get setTopSafeArea => true;

@@ -1,22 +1,17 @@
-import 'dart:async';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:iquiz/app/router/router.dart';
-import 'package:iquiz/features/quiz/repositories/entities/quiz_generation_options_entity.dart';
-import 'package:iquiz/presentation/pages/home/home_navigation.dart';
-import 'package:iquiz/presentation/pages/quiz/quiz_upload/providers/quiz_generation_state.dart';
-import 'package:iquiz/presentation/pages/quiz/quiz_upload/providers/quiz_upload_route_arg.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_generation/providers/quiz_generation_route_arg.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_upload/quiz_upload_state.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_upload_source.dart';
 
 mixin class QuizUploadEvent {
-  /// PDF 파일을 선택하고 바이트·파일명·선택 시각을 [form]에 저장
+  /// PDF 파일을 선택하고 바이트와 파일명을 [form]에 저장
   Future<void> onSelectPdf(
     BuildContext context,
     QuizUploadFormState form,
   ) async {
-    if (form.selectingFile.value || form.request.value != null) {
+    if (form.selectingFile.value || form.openingProgress.value) {
       return;
     }
     form.selectingFile.value = true;
@@ -37,11 +32,7 @@ mixin class QuizUploadEvent {
       if (bytes.isEmpty) {
         throw const FormatException('빈 PDF입니다.');
       }
-      form.selectedPdf.value = (
-        bytes: bytes,
-        fileName: file.name,
-        selectedAt: DateTime.now(),
-      );
+      form.selectedPdf.value = (bytes: bytes, fileName: file.name);
       form.pages.value = null;
     } catch (_) {
       if (context.mounted) {
@@ -56,68 +47,30 @@ mixin class QuizUploadEvent {
     }
   }
 
-  /// 선택한 생성 대상과 유형·난이도로 생성 요청을 시작
-  void onUpload(QuizUploadFormState form, QuizUploadSource source) {
-    final pdf = form.selectedPdf.value;
-    if ((source == QuizUploadSource.pdf && pdf == null) ||
-        form.selectingFile.value ||
-        form.request.value != null) {
-      return;
-    }
-    // 선택한 PDF 페이지 범위는 API 지원 전까지 폼에 보관한다.
-    form.request.value = (
-      pdf: pdf,
-      materialId: null,
-      resumeJobId: null,
-      options: QuizGenerationOptionsEntity(
-        format: form.format.value,
-        difficulty: form.difficulty.value,
-      ),
-    );
-  }
-
-  /// 이전 시도에서 받은 자료·작업 ID를 이어서 사용
-  void onRetryUpload(
+  /// 폼의 설정을 진행 페이지에 전달하고 이동이 끝날 때까지 중복 탭을 막는다.
+  Future<void> onUpload(
     BuildContext context,
     QuizUploadFormState form,
-    QuizUploadRequest request,
-    QuizGenerationState generation,
-  ) {
-    if (form.request.value != request) return;
-    if (generation.isDuplicateUpload) {
-      goToHome(context);
-      return;
-    }
-    form.request.value = (
-      pdf: request.pdf,
-      materialId: generation.materialId,
-      resumeJobId: generation.retryJobId,
-      options: QuizGenerationOptionsEntity(
-        format: request.options.format,
-        difficulty: request.options.difficulty,
-      ),
-    );
-  }
-
-  void onBackTapped(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-    } else {
-      goToHome(context);
-    }
-  }
-
-  /// 생성된 퀴즈의 풀이 화면으로 이동
-  void onQuizTapped(
-    BuildContext context,
-    int quizId,
     QuizUploadRouteArg argument,
-  ) {
-    final route = QuizRoute(quizId, title: argument.title);
-    if (argument.source == QuizUploadSource.pdf) {
-      route.go(context);
-    } else {
-      unawaited(route.push<void>(context));
+  ) async {
+    final options = form.optionsFor(argument.source);
+    if (options == null) return;
+    form.openingProgress.value = true;
+    try {
+      // PDF 범위와 문제 수는 API 지원 전까지 폼에 보관한다.
+      await QuizGenerationRoute(
+        $extra: QuizGenerationRouteArg(
+          source: argument,
+          request: (
+            pdf: form.selectedPdf.value,
+            materialId: null,
+            resumeJobId: null,
+            options: options,
+          ),
+        ),
+      ).push<void>(context);
+    } finally {
+      if (context.mounted) form.openingProgress.value = false;
     }
   }
 }

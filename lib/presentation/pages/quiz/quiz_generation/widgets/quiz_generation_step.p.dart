@@ -1,4 +1,4 @@
-part of '../quiz_upload_page.dart';
+part of '../quiz_generation_page.dart';
 
 const _generationEntranceDuration = Duration(milliseconds: 400);
 const _generationIndicatorDuration = Duration(milliseconds: 260);

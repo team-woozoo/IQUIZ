@@ -6,38 +6,33 @@ class _QuizScopeSelector extends HookConsumerWidget {
     required this.pages,
     required this.onConfirm,
   });
-  final SelectedQuizPdf? pdf;
+  final SelectedQuizPdf pdf;
   final Set<int>? pages;
   final ValueChanged<Set<int>?> onConfirm;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final selectedPages = useState<Set<int>?>(pages?.toSet());
-    final selectedPdf = pdf;
     final attempt = useState(0);
     final future = useMemoized(
-      () => selectedPdf == null
-          ? null
-          : ref.read(quizPdfPreviewProvider).open(selectedPdf.bytes),
-      [selectedPdf, attempt.value],
+      () => ref.read(quizPdfPreviewProvider).open(pdf.bytes),
+      [pdf, attempt.value],
     );
     final document = useFuture(future);
     useEffect(
       () => () {
-        if (future != null) {
-          unawaited(
-            future
-                .then<void>((doc) => doc.close())
-                .catchError((Object _, StackTrace _) {}),
-          );
-        }
+        unawaited(
+          future
+              .then<void>((doc) => doc.close())
+              .catchError((Object _, StackTrace _) {}),
+        );
       },
       [future],
     );
     final selected = selectedPages.value;
-    return _UploadActionLayout(
-      action: _UploadBottomAction(
-        label: '${QuizUploadState.defaultQuestionCount}개 선택 완료',
+    return QuizUploadActionLayout(
+      action: QuizUploadAction(
+        label: '페이지 선택 완료',
         onPressed: selected?.isEmpty == true
             ? null
             : () => onConfirm(
@@ -49,12 +44,14 @@ class _QuizScopeSelector extends HookConsumerWidget {
           const SliverPadding(
             padding: EdgeInsets.only(top: 10),
             sliver: SliverToBoxAdapter(
-              child: _QuizGenerationHeader(title: '출제 범위 및 문항 수'),
+              child: _QuizGenerationHeader(
+                title: '출제 범위 선택',
+                subtitle: '문제를 만들 PDF 페이지를 선택해 주세요',
+              ),
             ),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: 31)),
           _PdfScopePages(
-            hasPdf: selectedPdf != null,
             snapshot: document,
             selectedPages: selected,
             onPageTapped: (pageCount, page) {
@@ -69,7 +66,10 @@ class _QuizScopeSelector extends HookConsumerWidget {
             onRetry: () => attempt.value++,
           ),
           SliverToBoxAdapter(
-            child: SizedBox(height: BaseBottomNavigationBar.overlayHeight),
+            child: SizedBox(
+              // 마지막 페이지를 선택할 수 있도록 하단 바 높이와 바 아래 여백 14를 확보한다.
+              height: 52 + (AppSize.bottomInsetOf(context) + 10) * 2 + 14,
+            ),
           ),
         ],
       ),
@@ -77,17 +77,15 @@ class _QuizScopeSelector extends HookConsumerWidget {
   }
 }
 
-/// 파일 선택, 로딩, 실패, 페이지 표시를 각각 하나의 상태로 렌더링
+/// 미리보기 로딩, 실패, 페이지 표시를 각각 하나의 상태로 렌더링
 class _PdfScopePages extends StatelessWidget {
   const _PdfScopePages({
-    required this.hasPdf,
     required this.snapshot,
     required this.selectedPages,
     required this.onPageTapped,
     required this.onRetry,
   });
 
-  final bool hasPdf;
   final AsyncSnapshot<QuizPdfDocument> snapshot;
   final Set<int>? selectedPages;
   final void Function(int pageCount, int page) onPageTapped;
@@ -95,15 +93,12 @@ class _PdfScopePages extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      switch ((hasPdf, snapshot.hasError, snapshot.data)) {
-        (false, _, _) => const _PdfScopeMessage(
-          message: 'PDF 파일을 선택하면 출제 범위를 확인할 수 있어요.',
-        ),
-        (_, true, _) => _PdfScopeMessage(
+      switch ((snapshot.hasError, snapshot.data)) {
+        (true, _) => _PdfScopeMessage(
           message: 'PDF 미리보기를 불러오지 못했어요.',
           onRetry: onRetry,
         ),
-        (_, _, final document?) => _pageGrid(document),
+        (_, final document?) => _pageGrid(document),
         _ => const SliverToBoxAdapter(
           child: Padding(
             padding: EdgeInsets.all(32),

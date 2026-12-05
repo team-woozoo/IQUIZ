@@ -1,4 +1,4 @@
-part of '../quiz_upload_page.dart';
+part of '../quiz_generation_page.dart';
 
 class _GenerationCompleteScreen extends StatelessWidget {
   const _GenerationCompleteScreen({required this.onPlay});
@@ -8,10 +8,16 @@ class _GenerationCompleteScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
-    return _UploadActionLayout(
-      action: _GenerationAction(label: '문제 풀기', onPressed: onPlay),
+    return QuizUploadActionLayout(
+      action: QuizUploadAction(label: '문제 풀기', onPressed: onPlay),
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16, 16, 16, _generationActionHeight + 24),
+        padding: EdgeInsets.fromLTRB(
+          16,
+          16,
+          16,
+          // 완료 화면의 본문 끝 여백 24에 하단 바 높이와 바 아래 여백 14를 더한다.
+          52 + (AppSize.bottomInsetOf(context) + 10) * 2 + 14 + 24,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [

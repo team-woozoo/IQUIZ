@@ -5,7 +5,7 @@ import 'package:iquiz/core/exception/custom_exception.dart';
 import 'package:iquiz/features/quiz/repositories/entities/quiz_generation_options_entity.dart';
 import 'package:iquiz/features/quiz/repositories/enums/quiz_generation_status.enum.dart';
 import 'package:iquiz/presentation/pages/home/providers/my_quizzes_provider.dart';
-import 'package:iquiz/presentation/pages/quiz/quiz_upload/providers/quiz_generation_state.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_generation/providers/quiz_generation_state.dart';
 import 'package:iquiz/presentation/providers/material/material_providers.dart';
 import 'package:iquiz/presentation/providers/quiz/quiz_generation_activity_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

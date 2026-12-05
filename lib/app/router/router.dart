@@ -8,6 +8,8 @@ import 'package:iquiz/presentation/pages/splash/splash_page.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_play/quiz_play_page.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_result/quiz_result_page.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_result/providers/quiz_result_route_arg.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_generation/providers/quiz_generation_route_arg.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_generation/quiz_generation_page.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_upload/quiz_upload_page.dart';
 import 'package:iquiz/presentation/pages/sign_in/sign_in_page.dart';
 import 'package:iquiz/presentation/pages/sign_up/sign_up_page.dart';
@@ -172,17 +174,59 @@ class UploadRoute extends GoRouteData with $UploadRoute {
   static const String name = 'upload';
 
   @override
+  Widget build(BuildContext context, GoRouterState state) => QuizUploadPage(
+    materialId: materialId,
+    materialTitle: materialTitle,
+    conceptId: conceptId,
+    conceptName: conceptName,
+  );
+
+  @override
+  Page<void> buildPage(BuildContext context, GoRouterState state) {
+    if (materialId == null && conceptId == null) {
+      return super.buildPage(context, state);
+    }
+    return CustomTransitionPage<void>(
+      key: state.pageKey,
+      child: build(context, state),
+      transitionsBuilder: (_, animation, _, child) {
+        return FadeTransition(opacity: animation, child: child);
+      },
+    );
+  }
+}
+
+@TypedGoRoute<QuizGenerationRoute>(
+  path: QuizGenerationRoute.path,
+  name: QuizGenerationRoute.name,
+)
+class QuizGenerationRoute extends GoRouteData with $QuizGenerationRoute {
+  const QuizGenerationRoute({this.$extra});
+
+  static const path = '/upload/generation';
+  static const name = 'quizGeneration';
+  final QuizGenerationRouteArg? $extra;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      $extra == null ? const UploadRoute().location : null;
+
+  @override
   Page<void> buildPage(BuildContext context, GoRouterState state) {
     return CustomTransitionPage<void>(
       key: state.pageKey,
-      child: QuizUploadPage(
-        materialId: materialId,
-        materialTitle: materialTitle,
-        conceptId: conceptId,
-        conceptName: conceptName,
-      ),
-      transitionsBuilder: (_, animation, _, child) {
-        return FadeTransition(opacity: animation, child: child);
+      fullscreenDialog: true,
+      child: QuizGenerationPage(arguments: $extra!),
+      transitionsBuilder: (context, animation, _, child) {
+        return SlideTransition(
+          position: animation.drive(
+            Tween<Offset>(
+              begin: const Offset(1, 0),
+              end: Offset.zero,
+            ).chain(CurveTween(curve: Curves.ease)),
+          ),
+          child: child,
+        );
       },
     );
   }

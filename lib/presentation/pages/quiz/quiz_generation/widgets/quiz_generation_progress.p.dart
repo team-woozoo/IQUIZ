@@ -1,4 +1,4 @@
-part of '../quiz_upload_page.dart';
+part of '../quiz_generation_page.dart';
 
 class _QuizGenerationProgress extends StatelessWidget {
   const _QuizGenerationProgress({

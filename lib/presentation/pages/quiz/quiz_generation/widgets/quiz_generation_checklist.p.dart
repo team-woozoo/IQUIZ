@@ -1,4 +1,4 @@
-part of '../quiz_upload_page.dart';
+part of '../quiz_generation_page.dart';
 
 const _generationSteps = {
   QuizGenerationStatus.uploading: '자료를 업로드하고, 내용을 검토하고 있어요',
@@ -22,16 +22,19 @@ class _GenerationChecklist extends StatelessWidget {
           step.key.index >= generation.initialStatus.index &&
           step.key.index <= currentStatus.index,
     );
-    return _UploadActionLayout(
+    return QuizUploadActionLayout(
       action: failed
-          ? _GenerationAction(label: generation.retryLabel, onPressed: onRetry)
+          ? QuizUploadAction(label: generation.retryLabel, onPressed: onRetry)
           : null,
       child: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           16,
           16,
           16,
-          24 + (failed ? _generationActionHeight : 0),
+          // 본문 끝 여백 24를 두고, 실패 시 재시도 바 높이와 바 아래 여백 14를 더한다.
+          failed
+              ? 52 + (AppSize.bottomInsetOf(context) + 10) * 2 + 14 + 24
+              : 24,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
