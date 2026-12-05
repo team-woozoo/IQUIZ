@@ -1,38 +1,38 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:iquiz/app/router/router.dart';
 import 'package:iquiz/app/style/app_text_style.dart';
 import 'package:iquiz/core/constants/app_color.dart';
-import 'package:iquiz/core/exception/custom_exception.dart';
-import 'package:iquiz/features/quiz/repositories/entities/quiz_answer_entity.dart';
+import 'package:iquiz/features/learning_profile/repositories/enums/cognitive_type.enum.dart';
 import 'package:iquiz/features/quiz/repositories/entities/quiz_entity.dart';
-import 'package:iquiz/features/quiz/repositories/entities/quiz_question_entity.dart';
-import 'package:iquiz/features/quiz/repositories/entities/quiz_submission_entity.dart';
-import 'package:iquiz/presentation/pages/quiz/quiz_play/providers/quiz_detail_provider.dart';
 import 'package:iquiz/presentation/pages/quiz/quiz_play/providers/quiz_route_arg.dart';
-import 'package:iquiz/presentation/pages/quiz/quiz_play/providers/quiz_submit_provider.dart';
-import 'package:iquiz/presentation/pages/quiz/quiz_result/providers/quiz_result_route_arg.dart';
-import 'package:iquiz/presentation/widgets/base_page.dart';
-import 'package:iquiz/presentation/pages/quiz/widgets/quiz_toolbar.dart';
-import 'package:iquiz/presentation/pages/quiz/widgets/quiz_bottom_panel.dart';
-import 'package:iquiz/presentation/pages/quiz/widgets/quiz_action_button.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_play/quiz_play_event.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_play/quiz_play_state.dart';
 import 'package:iquiz/presentation/pages/quiz/widgets/quiz_question_content.dart';
-import 'package:iquiz/presentation/pages/quiz/widgets/quiz_feedback.dart';
+import 'package:iquiz/presentation/pages/quiz/widgets/quiz_toolbar.dart';
+import 'package:iquiz/presentation/widgets/base_page.dart';
+import 'package:iquiz/presentation/widgets/button/base_bottom_navigation_bar.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'quiz_play_state.dart';
-part 'quiz_play_event.dart';
 part 'widgets/quiz_session.p.dart';
+part 'widgets/quiz_cognitive_badge.p.dart';
 part 'widgets/quiz_load_message.p.dart';
 part 'widgets/quiz_question_header.p.dart';
-part 'widgets/quiz_question_navigation.p.dart';
 
 class QuizPlayPage extends BasePage with QuizPlayState, QuizPlayEvent {
   const QuizPlayPage({super.key, required this.quizId, this.title});
   final int quizId;
   final String? title;
+
+  @override
+  bool get setBottomSafeArea => false;
+
+  @override
+  Color get systemNavigationBarColor => AppColor.lightTransparent;
+
+  @override
+  bool get systemNavigationBarContrastEnforced => false;
 
   @override
   Widget buildPage(BuildContext context, WidgetRef ref) => quizAsync(ref).when(

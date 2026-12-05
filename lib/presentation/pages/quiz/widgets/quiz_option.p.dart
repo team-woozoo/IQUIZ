@@ -7,12 +7,14 @@ enum _QuizOptionResult {
     accent: AppColor.success,
     semanticsLabel: '정답',
     feedbackIcon: 'assets/icons/quiz_correct.svg',
+    playFeedbackIcon: 'assets/icons/quiz_play_correct.svg',
   ),
   wrong(
     background: AppColor.quizWrongBackground,
     accent: AppColor.danger,
     semanticsLabel: '선택한 오답',
     feedbackIcon: 'assets/icons/quiz_wrong.svg',
+    playFeedbackIcon: 'assets/icons/quiz_play_wrong.svg',
   ),
   muted;
 
@@ -21,12 +23,14 @@ enum _QuizOptionResult {
     this.accent = AppColor.optionNumber,
     this.semanticsLabel,
     this.feedbackIcon,
+    this.playFeedbackIcon,
   });
 
   final Color background;
   final Color accent;
   final String? semanticsLabel;
   final String? feedbackIcon;
+  final String? playFeedbackIcon;
 }
 
 class _QuizOption extends StatelessWidget {
@@ -36,7 +40,8 @@ class _QuizOption extends StatelessWidget {
     required this.selected,
     required this.checked,
     required this.onTap,
-    this.ox = false,
+    required this.ox,
+    required this.playLayout,
   });
   final int number;
   final QuizOptionEntity option;
@@ -44,6 +49,7 @@ class _QuizOption extends StatelessWidget {
   final bool checked;
   final VoidCallback onTap;
   final bool ox;
+  final bool playLayout;
 
   bool get _isO => switch (option.content.trim().toUpperCase()) {
     'O' || 'TRUE' || '맞아요' || '예' || '참' => true,
@@ -67,7 +73,7 @@ class _QuizOption extends StatelessWidget {
     };
     final isO = ox && _isO;
     final resultLabel = result.semanticsLabel;
-    final feedbackIcon = result.feedbackIcon;
+    final badgeOffset = ox ? -3.0 : -4.0;
     const borderRadius = BorderRadius.all(Radius.circular(12));
     return Semantics(
       selected: selected,
@@ -82,59 +88,141 @@ class _QuizOption extends StatelessWidget {
           key: ValueKey('quiz_option_${option.optionId}'),
           onTap: checked ? null : onTap,
           borderRadius: borderRadius,
-          child: Container(
-            constraints: BoxConstraints(minHeight: ox ? 180 : 56),
-            foregroundDecoration: borderColor != null
-                ? BoxDecoration(
-                    borderRadius: borderRadius,
-                    // 기본 안쪽 정렬을 전경에 그려 카드 크기와 내용 위치를 유지
-                    border: Border.all(color: borderColor),
-                  )
-                : null,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
-            child: ox
-                ? _QuizOxIcon(isO: isO, result: result)
-                : Row(
-                    children: [
-                      Text(
-                        '$number',
-                        style: AppTextStyle.semiBold(
-                          18,
-                          25.2,
-                        ).copyWith(color: result.accent),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _StableOptionLabel(
-                          content: option.content,
-                          emphasized: feedbackIcon != null,
-                          color: result == _QuizOptionResult.muted
-                              ? AppColor.disabledText
-                              : AppColor.dark,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                constraints: BoxConstraints(minHeight: ox ? 180 : 56),
+                foregroundDecoration: borderColor != null
+                    ? BoxDecoration(
+                        borderRadius: borderRadius,
+                        border: Border.all(
+                          color: borderColor,
+                          strokeAlign: BorderSide.strokeAlignInside,
                         ),
-                      ),
-                      // 결과 아이콘이 생겨도 보기 글의 너비가 줄지 않게 공간을 유지
-                      const SizedBox(width: 12),
-                      SizedBox.square(
-                        dimension: 24,
-                        child: feedbackIcon != null
-                            ? SvgPicture.asset(feedbackIcon)
-                            : null,
-                      ),
-                    ],
-                  ),
+                      )
+                    : null,
+                padding: playLayout
+                    ? ox
+                          ? EdgeInsets.zero
+                          : const EdgeInsets.all(16)
+                    : const EdgeInsets.symmetric(horizontal: 24, vertical: 15),
+                child: ox
+                    ? _QuizOxIcon(
+                        isO: isO,
+                        result: result,
+                        playLayout: playLayout,
+                      )
+                    : playLayout
+                    ? _buildPlayChoice(result)
+                    : _buildReviewChoice(result),
+              ),
+              if ((playLayout, result.playFeedbackIcon) case (
+                true,
+                final String asset,
+              ))
+                PositionedDirectional(
+                  top: badgeOffset,
+                  end: badgeOffset,
+                  child: _PlayFeedbackBadge(asset: asset, color: result.accent),
+                ),
+            ],
           ),
         ),
       ),
     );
   }
+
+  Widget _buildPlayChoice(_QuizOptionResult result) {
+    final style = result.playFeedbackIcon == null
+        ? AppTextStyle.reqular(15, 21.75)
+        : AppTextStyle.medium(15, 21.75);
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: Text(
+        option.content,
+        style: style.copyWith(
+          color: result == _QuizOptionResult.muted
+              ? AppColor.disabledText
+              : AppColor.dark,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildReviewChoice(_QuizOptionResult result) {
+    final feedbackAsset = result.feedbackIcon;
+    return Row(
+      children: [
+        Text(
+          '$number',
+          style: AppTextStyle.semiBold(18, 25.2).copyWith(color: result.accent),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: _StableOptionLabel(
+            content: option.content,
+            emphasized: feedbackAsset != null,
+            color: result == _QuizOptionResult.muted
+                ? AppColor.disabledText
+                : AppColor.dark,
+          ),
+        ),
+        const SizedBox(width: 12),
+        SizedBox.square(
+          dimension: 24,
+          child: feedbackAsset == null
+              ? null
+              : SvgPicture.asset(feedbackAsset, excludeFromSemantics: true),
+        ),
+      ],
+    );
+  }
+}
+
+class _PlayFeedbackBadge extends StatelessWidget {
+  const _PlayFeedbackBadge({required this.asset, required this.color});
+
+  final String asset;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox.square(
+        dimension: 24,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: AppColor.white,
+              width: 2.0,
+              strokeAlign: BorderSide.strokeAlignOutside,
+            ),
+          ),
+          child: Center(
+            child: SvgPicture.asset(asset, excludeFromSemantics: true),
+          ),
+        ),
+      ).animate().scaleXY(
+        begin: 0.8,
+        end: 1,
+        duration: 600.ms,
+        curve: Sprung.custom(stiffness: 300.0, damping: 12.0),
+      );
 }
 
 class _QuizOxIcon extends StatelessWidget {
-  const _QuizOxIcon({required this.isO, required this.result});
+  const _QuizOxIcon({
+    required this.isO,
+    required this.result,
+    required this.playLayout,
+  });
 
   final bool isO;
   final _QuizOptionResult result;
+  final bool playLayout;
 
   @override
   Widget build(BuildContext context) {
@@ -142,10 +230,12 @@ class _QuizOxIcon extends StatelessWidget {
       (true, _QuizOptionResult.correct) => ('quiz_o_correct.svg', null),
       (true, _QuizOptionResult.wrong) => ('quiz_o.svg', AppColor.danger),
       (true, _QuizOptionResult.muted) => ('quiz_o.svg', AppColor.disabledText),
+      (true, _) when playLayout => ('quiz_play_o.svg', null),
       (true, _) => ('quiz_o.svg', null),
       (false, _QuizOptionResult.correct) => ('quiz_x.svg', AppColor.success),
       (false, _QuizOptionResult.wrong) => ('quiz_x_wrong.svg', null),
       (false, _QuizOptionResult.muted) => ('quiz_x_disabled.svg', null),
+      (false, _) when playLayout => ('quiz_play_x.svg', null),
       (false, _) => ('quiz_x.svg', null),
     };
     return Center(

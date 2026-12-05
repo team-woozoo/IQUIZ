@@ -1,4 +1,13 @@
-part of 'quiz_play_page.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/app/router/router.dart';
+import 'package:iquiz/features/quiz/repositories/entities/quiz_answer_entity.dart';
+import 'package:iquiz/features/quiz/repositories/entities/quiz_entity.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_play/providers/quiz_detail_provider.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_play/providers/quiz_submit_provider.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_play/quiz_play_state.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_result/providers/quiz_result_route_arg.dart';
 
 mixin class QuizPlayEvent {
   /// 이전 화면으로 돌아가며 돌아갈 화면이 없으면 업로드 화면으로 이동
@@ -16,9 +25,8 @@ mixin class QuizPlayEvent {
   /// [questionId]의 선택 답안을 [optionId]로 기록하고 정답 확인 상태로 변경
   /// 이미 확인한 문제의 답안은 변경하지 않음
   void onOptionTapped(QuizSessionState session, int questionId, int optionId) {
-    if (session.checked.value.contains(questionId)) return;
+    if (session.answers.value.containsKey(questionId)) return;
     session.answers.value = {...session.answers.value, questionId: optionId};
-    session.checked.value = {...session.checked.value, questionId};
   }
 
   /// 첫 문제가 아닌 경우 [session]의 현재 위치를 이전 문제로 변경
@@ -35,7 +43,7 @@ mixin class QuizPlayEvent {
     String? title,
   }) async {
     final questionId = quiz.questions[session.index.value].questionId;
-    if (!session.checked.value.contains(questionId) ||
+    if (!session.answers.value.containsKey(questionId) ||
         session.openingResult.value) {
       return;
     }
@@ -46,11 +54,10 @@ mixin class QuizPlayEvent {
     }
   }
 
-  /// 서버 제출 결과와 [session]의 답안·확인 상태를 초기화하고 첫 문제로 이동
+  /// 서버 제출 결과와 [session]의 답안을 초기화하고 첫 문제로 이동
   void onRestartTapped(WidgetRef ref, QuizSessionState session) {
     ref.read(quizSubmitProvider.notifier).reset();
     session.answers.value = {};
-    session.checked.value = {};
     session.index.value = 0;
   }
 

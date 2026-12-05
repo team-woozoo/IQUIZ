@@ -31,6 +31,7 @@ dependencies:
   url_launcher: ^6.3.3
   flutter_secure_storage: ^11.2.0
   pdfx: ^2.11.0
+  sprung: ^3.0.1
 
 dev_dependencies:
   flutter_test:

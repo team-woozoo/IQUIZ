@@ -1,9 +1,16 @@
-part of 'quiz_play_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/core/exception/custom_exception.dart';
+import 'package:iquiz/features/quiz/repositories/entities/quiz_entity.dart';
+import 'package:iquiz/features/quiz/repositories/entities/quiz_question_entity.dart';
+import 'package:iquiz/features/quiz/repositories/entities/quiz_submission_entity.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_play/providers/quiz_detail_provider.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_play/providers/quiz_submit_provider.dart';
 
 typedef QuizSessionState = ({
   ValueNotifier<int> index,
   ValueNotifier<Map<int, int>> answers,
-  ValueNotifier<Set<int>> checked,
   ValueNotifier<bool> openingResult,
 });
 
@@ -16,12 +23,11 @@ mixin class QuizPlayState {
   AsyncValue<QuizSubmissionEntity?> submissionAsync(WidgetRef ref) =>
       ref.watch(quizSubmitProvider);
 
-  /// 풀이 중인 문제 위치·선택 답안·확인한 문제·결과 화면 이동 상태를 생성
+  /// 풀이 중인 문제 위치·선택 답안·결과 화면 이동 상태를 생성
   /// build에서 항상 같은 순서로 호출하며 페이지의 Hook 수명주기에 맞춰 유지
   QuizSessionState useSessionState() => (
     index: useState(0),
     answers: useState<Map<int, int>>({}),
-    checked: useState<Set<int>>({}),
     openingResult: useState(false),
   );
 
@@ -30,14 +36,6 @@ mixin class QuizPlayState {
     QuizEntity quiz,
     QuizSessionState session,
   ) => quiz.questions[session.index.value];
-
-  /// 현재 문제에서 선택한 보기 ID를 반환하며 아직 선택하지 않았으면 null을 반환
-  int? selectedOption(QuizEntity quiz, QuizSessionState session) =>
-      session.answers.value[currentQuestion(quiz, session).questionId];
-
-  /// 현재 문제가 [session]의 정답 확인 완료 목록에 포함되는지 반환
-  bool isChecked(QuizEntity quiz, QuizSessionState session) =>
-      session.checked.value.contains(currentQuestion(quiz, session).questionId);
 
   /// [session]의 현재 위치가 [quiz]의 마지막 문제인지 반환
   bool isLast(QuizEntity quiz, QuizSessionState session) =>
