@@ -1,12 +1,13 @@
 part of '../notice_page.dart';
 
 class _NoticeDetails extends StatelessWidget {
-  const _NoticeDetails({required this.config});
+  const _NoticeDetails({required this.config, required this.bottomInset});
   final ConfigEntity config;
+  final double bottomInset;
 
   @override
   Widget build(BuildContext context) => SliverPadding(
-    padding: EdgeInsets.fromLTRB(16, 0, 16, 52 + AppSize.bottomInset + 24),
+    padding: EdgeInsets.fromLTRB(16, 0, 16, 52 + bottomInset + 24),
     sliver: SliverList.builder(
       itemCount: config.details.length,
       itemBuilder: (context, index) {

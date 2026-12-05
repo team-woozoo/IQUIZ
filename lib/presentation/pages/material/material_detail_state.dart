@@ -1,4 +1,10 @@
-part of 'material_detail_page.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:intl/intl.dart';
+import 'package:iquiz/core/exception/custom_exception.dart';
+import 'package:iquiz/features/quiz/repositories/entities/material_concept_entity.dart';
+import 'package:iquiz/features/quiz/repositories/entities/quiz_summary_entity.dart';
+import 'package:iquiz/features/quiz/repositories/entities/study_material_entity.dart';
+import 'package:iquiz/presentation/providers/material/material_providers.dart';
 
 mixin class MaterialDetailState {
   /// [materialId]에 해당하는 자료 상세의 데이터·로딩·오류 상태를 구독

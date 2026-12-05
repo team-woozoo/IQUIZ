@@ -5,5 +5,5 @@ import 'app/environment/flavor.dart';
 
 Future<void> main() async {
   await Flavor.instance.setup(Environment.prod);
-  return runapp();
+  return startApp();
 }

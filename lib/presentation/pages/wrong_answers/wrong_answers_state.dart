@@ -1,4 +1,8 @@
-part of 'wrong_answers_page.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/features/quiz/repositories/entities/study_material_entity.dart';
+import 'package:iquiz/features/quiz/repositories/entities/wrong_answer_entity.dart';
+import 'package:iquiz/presentation/pages/wrong_answers/providers/my_wrong_answers_provider.dart';
+import 'package:iquiz/presentation/providers/material/material_providers.dart';
 
 mixin class WrongAnswersState {
   /// 미해결 오답 목록의 데이터·로딩·오류 상태를 구독
@@ -22,20 +26,11 @@ mixin class WrongAnswersState {
       answer.materialId: answer.materialTitle,
   };
 
-  /// [items]에서 [query]와 선택한 [materialId]에 해당하는 오답만 반환
-  /// 소문자로 정리한 검색어를 문제·개념·자료 제목에서 찾으며 자료 ID가 없으면 전체 자료를 검색
-  List<WrongAnswerEntity> matchingAnswers(
-    List<WrongAnswerEntity> items, {
-    required String query,
+  List<WrongAnswerEntity> answersForMaterial(
+    List<WrongAnswerEntity> items,
     int? materialId,
-  }) => items
-      .where(
-        (item) =>
-            (materialId == null || item.materialId == materialId) &&
-            (query.isEmpty ||
-                '${item.content} ${item.conceptName} ${item.materialTitle}'
-                    .toLowerCase()
-                    .contains(query)),
-      )
-      .toList();
+  ) {
+    if (materialId == null) return items;
+    return items.where((item) => item.materialId == materialId).toList();
+  }
 }

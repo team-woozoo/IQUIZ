@@ -3,17 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:hooks_riverpod/misc.dart' show ProviderException;
-import 'package:iquiz/app/di/network/network.dart';
-import 'package:iquiz/presentation/pages/splash/providers/splash_animation.dart';
-import 'package:iquiz/presentation/providers/config/app_config_provier.dart';
-import 'package:iquiz/presentation/providers/config/detect_force_update_provider.dart';
-import 'package:iquiz/presentation/providers/user/user_auth_provider.dart';
+import 'package:iquiz/presentation/pages/splash/splash_event.dart';
+import 'package:iquiz/presentation/pages/splash/splash_state.dart';
 import 'package:iquiz/presentation/widgets/base_page.dart';
 import 'package:lottie/lottie.dart';
 
-part 'splash_state.dart';
-part 'splash_event.dart';
 part 'widgets/splash_animation.p.dart';
 part 'widgets/splash_failure.p.dart';
 

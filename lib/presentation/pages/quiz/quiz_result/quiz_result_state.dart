@@ -1,4 +1,7 @@
-part of 'quiz_result_page.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/features/learning_profile/repositories/enums/cognitive_type.enum.dart';
+import 'package:iquiz/features/quiz/repositories/entities/quiz_question_entity.dart';
+import 'package:iquiz/presentation/pages/quiz/quiz_result/providers/quiz_result_route_arg.dart';
 
 typedef QuizConceptResult = ({
   String name,

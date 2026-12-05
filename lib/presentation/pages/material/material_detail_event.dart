@@ -1,4 +1,11 @@
-part of 'material_detail_page.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/app/router/router.dart';
+import 'package:iquiz/core/constants/app_color.dart';
+import 'package:iquiz/features/quiz/repositories/entities/study_material_entity.dart';
+import 'package:iquiz/presentation/pages/home/home_navigation.dart';
+import 'package:iquiz/presentation/providers/material/material_providers.dart';
 
 mixin class MaterialDetailEvent {
   /// [materialId]의 자료 상세 상태를 무효화해 다시 조회
@@ -36,8 +43,9 @@ mixin class MaterialDetailEvent {
   Future<void> onPlayTapped(
     WidgetRef ref,
     StudyMaterialEntity material,
-    ValueNotifier<bool> opening,
-  ) async {
+    ValueNotifier<bool> opening, {
+    required WidgetBuilder buildSelectionSheet,
+  }) async {
     if (opening.value) return;
     opening.value = true;
     final context = ref.context;
@@ -48,7 +56,7 @@ mixin class MaterialDetailEvent {
         useSafeArea: true,
         showDragHandle: true,
         backgroundColor: AppColor.white,
-        builder: (_) => _MaterialQuizSelectionSheet(material: material),
+        builder: buildSelectionSheet,
       );
       if (!context.mounted || quizId == null) return;
       await onQuizTapped(context, quizId, title: material.title);

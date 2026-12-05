@@ -1,7 +1,7 @@
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:iquiz/app/router/router.dart';
 import 'package:iquiz/app/router/router_state.dart';
-import 'package:iquiz/presentation/providers/config/app_config_provier.dart';
+import 'package:iquiz/presentation/providers/config/app_config_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'detect_force_update_provider.g.dart';
@@ -15,7 +15,7 @@ class DetectForceUpdate extends _$DetectForceUpdate {
     // read로 시작한 Provider는 활성 구독자가 없어 ref.listen이 중지될 수 있음
     // 앱 컨테이너에 구독을 연결해 Splash가 종료된 뒤에도 감시를 유지
     final subscription = ref.container.listen(
-      appConfigProvierProvider.select(
+      appConfigProvider.select(
         (config) => config.asData?.value.isUpdate,
       ),
       (prevIsUpdate, isUpdate) {

@@ -8,8 +8,19 @@ class _QuizResultActions extends StatelessWidget
   @override
   Widget build(BuildContext context) {
     final feedback = insight(data);
-    return QuizBottomPanel(
-      child: Column(
+    return BaseBottomNavigationBar.horizontal(
+      blurred: false,
+      primary: BottomNavigationAction(
+        label: '다시 풀기',
+        onPressed: () => onRestartTapped(context, data.quiz.quizId),
+      ),
+      secondary: BottomNavigationAction(
+        label: '홈',
+        onPressed: () => onHomeTapped(context),
+        backgroundColor: AppColor.splashBackground,
+        foregroundColor: AppColor.dark,
+      ),
+      header: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -30,24 +41,6 @@ class _QuizResultActions extends StatelessWidget
             ),
           ),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              Expanded(
-                child: QuizActionButton(
-                  label: '홈',
-                  secondary: true,
-                  onPressed: () => onHomeTapped(context),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: QuizActionButton(
-                  label: '다시 풀기',
-                  onPressed: () => onRestartTapped(context, data.quiz.quizId),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );

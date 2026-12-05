@@ -41,7 +41,7 @@ final class RouterStateProvider
   }
 }
 
-String _$routerStateHash() => r'850e8c5ad51e47d6d19f502ce1b87a4f9155368e';
+String _$routerStateHash() => r'573679b87be11727e83e01330be15d9f33214131';
 
 abstract class _$RouterState extends $Notifier<GoRouter> {
   GoRouter build();

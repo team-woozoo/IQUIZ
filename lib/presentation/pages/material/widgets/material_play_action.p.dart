@@ -12,12 +12,20 @@ class _MaterialPlayAction extends StatelessWidget {
   final bool busy;
 
   @override
-  Widget build(BuildContext context) => BaseBottomNavigationBar.dividedBtn(
-    leftBtnText: busy ? '불러오는 중...' : '기존 문제',
-    rightBtnText: '문제 생성',
-    leftButtonKey: const ValueKey('material_play_button'),
-    rightButtonKey: const ValueKey('material_generate_button'),
-    onLeftBtnClicked: busy ? null : onPressed,
-    onRightBtnClicked: onGenerate,
+  Widget build(BuildContext context) => BaseBottomNavigationBar.horizontal(
+    primary: BottomNavigationAction(
+      key: const ValueKey('material_generate_button'),
+      label: '문제 생성',
+      onPressed: onGenerate,
+      style: BottomNavigationActionStyle.bouncing,
+    ),
+    secondary: BottomNavigationAction(
+      key: const ValueKey('material_play_button'),
+      label: busy ? '불러오는 중...' : '기존 문제',
+      onPressed: busy ? null : onPressed,
+      backgroundColor: AppColor.splashBackground,
+      foregroundColor: AppColor.dark,
+      style: BottomNavigationActionStyle.bouncing,
+    ),
   );
 }

@@ -2,10 +2,10 @@ import 'package:iquiz/app/di/config/config.dart';
 import 'package:iquiz/features/config/repositories/entities/config_entity.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-part 'app_config_provier.g.dart';
+part 'app_config_provider.g.dart';
 
 @Riverpod(keepAlive: true)
-class AppConfigProvier extends _$AppConfigProvier {
+class AppConfig extends _$AppConfig {
   @override
   Stream<ConfigEntity> build() async* {
     final repository = ref.watch(configRepositoryProvider);

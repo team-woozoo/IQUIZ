@@ -1,4 +1,7 @@
-part of 'notice_page.dart';
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/core/logger/log.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 mixin class NoticeEvent {
   /// 업데이트 [uri]를 외부 앱으로 열고 실패하면 안내 메시지를 표시

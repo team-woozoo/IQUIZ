@@ -3,18 +3,14 @@ import 'package:gap/gap.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:iquiz/app/style/app_text_style.dart';
 import 'package:iquiz/core/constants/app_color.dart';
-import 'package:iquiz/core/logger/log.dart';
-import 'package:iquiz/core/services/app_size.dart';
 import 'package:iquiz/features/config/repositories/entities/config_entity.dart';
-import 'package:iquiz/presentation/providers/config/app_config_provier.dart';
+import 'package:iquiz/presentation/pages/notice/notice_event.dart';
+import 'package:iquiz/presentation/pages/notice/notice_state.dart';
 import 'package:iquiz/presentation/widgets/base_app_bar.dart';
 import 'package:iquiz/presentation/widgets/base_page.dart';
 import 'package:iquiz/presentation/widgets/button/animated_icon_button.dart';
 import 'package:iquiz/presentation/widgets/button/base_bottom_navigation_bar.dart';
-import 'package:url_launcher/url_launcher.dart';
 
-part 'notice_state.dart';
-part 'notice_event.dart';
 part 'widgets/notice_header.p.dart';
 part 'widgets/notice_details.p.dart';
 part 'widgets/notice_bottom_navigation.p.dart';
@@ -59,7 +55,10 @@ class NoticePage extends BasePage with NoticeState {
       data: (config) => CustomScrollView(
         slivers: [
           _NoticeHeader(config: config),
-          _NoticeDetails(config: config),
+          _NoticeDetails(
+            config: config,
+            bottomInset: MediaQuery.paddingOf(context).bottom,
+          ),
         ],
       ),
     );

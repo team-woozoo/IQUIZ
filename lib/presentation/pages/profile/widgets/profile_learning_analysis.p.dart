@@ -60,7 +60,10 @@ class _ProfileLearningAnalysis extends ConsumerWidget
             const SizedBox(height: 31),
             FilledButton(
               key: const ValueKey('profile_fill_weaknesses'),
-              onPressed: () => onWeakConceptsTapped(context),
+              onPressed: () => onWeakConceptsTapped(
+                context,
+                buildSheet: (_) => const _ProfileWeakConceptsSheet(),
+              ),
               style: FilledButton.styleFrom(
                 backgroundColor: AppColor.primaryAction,
                 foregroundColor: AppColor.white,

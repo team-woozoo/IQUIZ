@@ -1,4 +1,9 @@
-part of 'sign_up_page.dart';
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/app/di/auth/auth.dart';
+import 'package:iquiz/app/router/router.dart';
+import 'package:iquiz/core/logger/log.dart';
+import 'package:iquiz/presentation/pages/sign_up/sign_up_state.dart';
 
 mixin class SignUpEvent {
   /// [form]을 검증한 뒤 회원가입을 요청하고 실패하면 폼의 오류 상태를 갱신

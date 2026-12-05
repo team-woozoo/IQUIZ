@@ -1,4 +1,12 @@
-part of 'splash_page.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/app/di/network/network.dart';
+import 'package:iquiz/presentation/pages/splash/providers/splash_animation.dart';
+import 'package:iquiz/presentation/providers/config/app_config_provider.dart';
+import 'package:iquiz/presentation/providers/config/detect_force_update_provider.dart';
+import 'package:iquiz/presentation/providers/user/user_auth_provider.dart';
 
 mixin class SplashEvent {
   /// 앱 설정을 읽고 네트워크를 초기화한 뒤 저장된 로그인 상태를 복원
@@ -24,10 +32,10 @@ mixin class SplashEvent {
   /// 앱 설정으로 네트워크를 준비하고 실패했던 초기화도 명시적으로 다시 실행
   /// 대기 중 페이지가 제거되면 false를 반환해 후속 인증 작업을 중단
   Future<bool> _prepareNetwork(WidgetRef ref) async {
-    if (ref.read(appConfigProvierProvider).hasError) {
-      ref.invalidate(appConfigProvierProvider);
+    if (ref.read(appConfigProvider).hasError) {
+      ref.invalidate(appConfigProvider);
     }
-    final config = await ref.read(appConfigProvierProvider.future);
+    final config = await ref.read(appConfigProvider.future);
     if (!ref.context.mounted) return false;
     final network = initializeNetworkProvider(config.baseUrl);
     ref.invalidate(network);

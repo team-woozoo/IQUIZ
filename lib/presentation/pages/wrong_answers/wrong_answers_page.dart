@@ -3,19 +3,15 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:iquiz/app/router/router.dart';
 import 'package:iquiz/app/style/app_text_style.dart';
 import 'package:iquiz/core/constants/app_color.dart';
 import 'package:iquiz/core/exception/custom_exception.dart';
 import 'package:iquiz/features/quiz/repositories/entities/wrong_answer_entity.dart';
-import 'package:iquiz/features/quiz/repositories/entities/study_material_entity.dart';
 import 'package:iquiz/features/quiz/repositories/enums/quiz_format.enum.dart';
-import 'package:iquiz/presentation/pages/wrong_answers/providers/my_wrong_answers_provider.dart';
-import 'package:iquiz/presentation/providers/material/material_providers.dart';
+import 'package:iquiz/presentation/pages/wrong_answers/wrong_answers_event.dart';
+import 'package:iquiz/presentation/pages/wrong_answers/wrong_answers_state.dart';
 import 'package:iquiz/presentation/widgets/base_page.dart';
 
-part 'wrong_answers_state.dart';
-part 'wrong_answers_event.dart';
 part 'widgets/wrong_answer_tile.p.dart';
 part 'widgets/wrong_answer_filters.p.dart';
 
@@ -31,10 +27,10 @@ class WrongAnswersPage extends BasePage
     final answers = answersAsync(ref);
     final materials = materialsAsync(ref);
     final availableMaterials = materialTitles(materials, answers);
-    final materialId = useState<int?>(null);
-    final searchOpen = useState(false);
-    final search = useTextEditingController();
-    final query = useValueListenable(search).text.trim().toLowerCase();
+    final selectedMaterial = useState<int?>(null);
+    final materialId = availableMaterials.containsKey(selectedMaterial.value)
+        ? selectedMaterial.value
+        : null;
     final opening = useState(false);
     return Center(
       child: ConstrainedBox(
@@ -56,7 +52,7 @@ class WrongAnswersPage extends BasePage
                       height: 56,
                     ),
                     padding: EdgeInsets.zero,
-                    onPressed: () => onSearchToggled(searchOpen, search),
+                    onPressed: null,
                     icon: SvgPicture.asset('assets/icons/note_search.svg'),
                   ),
                   IconButton(
@@ -72,29 +68,11 @@ class WrongAnswersPage extends BasePage
                 ],
               ),
             ),
-            // if (searchOpen.value)
-            //   Padding(
-            //     padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-            //     child: TextField(
-            //       key: const ValueKey('wrong_answer_search'),
-            //       controller: search,
-            //       autofocus: true,
-            //       style: AppTextStyle.reqular(15, 21.75),
-            //       decoration: InputDecoration(
-            //         hintText: '문제, 개념, 자료 검색',
-            //         suffixIcon: IconButton(
-            //           tooltip: '검색어 지우기',
-            //           onPressed: search.clear,
-            //           icon: const Icon(Icons.close, size: 20),
-            //         ),
-            //       ),
-            //     ),
-            //   ),
             const SizedBox(height: 8),
             _WrongAnswerFilters(
               materials: availableMaterials,
-              materialId: materialId.value,
-              onSelected: (id) => materialId.value = id,
+              materialId: materialId,
+              onSelected: (id) => selectedMaterial.value = id,
             ),
             const SizedBox(height: 16),
             Expanded(
@@ -127,18 +105,11 @@ class WrongAnswersPage extends BasePage
                     ),
                   ),
                   data: (items) {
-                    final visible = matchingAnswers(
-                      items,
-                      query: query,
-                      materialId:
-                          availableMaterials.containsKey(materialId.value)
-                          ? materialId.value
-                          : null,
-                    );
+                    final visible = answersForMaterial(items, materialId);
                     if (visible.isEmpty) {
                       return _message(
                         child: Text(
-                          query.isEmpty ? '학습 데이터가 더 필요해요' : '검색 결과가 없어요',
+                          '학습 데이터가 더 필요해요',
                           style: AppTextStyle.medium(
                             16,
                             22.4,

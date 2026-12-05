@@ -8,15 +8,15 @@ part of 'user_auth_provider.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// TechTalk의 UserAuth와 같은 역할. 화면에는 토큰 대신 사용자/인증 상태만 제공한다.
+/// TechTalk의 UserAuth와 같은 역할. 화면에는 토큰 대신 사용자/인증 상태만 제공
 
 @ProviderFor(UserAuth)
 final userAuthProvider = UserAuthProvider._();
 
-/// TechTalk의 UserAuth와 같은 역할. 화면에는 토큰 대신 사용자/인증 상태만 제공한다.
+/// TechTalk의 UserAuth와 같은 역할. 화면에는 토큰 대신 사용자/인증 상태만 제공
 final class UserAuthProvider
     extends $NotifierProvider<UserAuth, UserAuthState> {
-  /// TechTalk의 UserAuth와 같은 역할. 화면에는 토큰 대신 사용자/인증 상태만 제공한다.
+  /// TechTalk의 UserAuth와 같은 역할. 화면에는 토큰 대신 사용자/인증 상태만 제공
   UserAuthProvider._()
     : super(
         from: null,
@@ -46,7 +46,7 @@ final class UserAuthProvider
 
 String _$userAuthHash() => r'dc3d65125edf7e7ef92fd3ebf50d1e4d18add083';
 
-/// TechTalk의 UserAuth와 같은 역할. 화면에는 토큰 대신 사용자/인증 상태만 제공한다.
+/// TechTalk의 UserAuth와 같은 역할. 화면에는 토큰 대신 사용자/인증 상태만 제공
 
 abstract class _$UserAuth extends $Notifier<UserAuthState> {
   UserAuthState build();

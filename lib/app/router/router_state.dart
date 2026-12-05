@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iquiz/app/router/router.dart';
 import 'package:iquiz/presentation/pages/splash/providers/splash_animation.dart';
-import 'package:iquiz/presentation/providers/config/app_config_provier.dart';
+import 'package:iquiz/presentation/providers/config/app_config_provider.dart';
 import 'package:iquiz/presentation/providers/user/user_auth_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -37,7 +37,7 @@ class RouterState extends _$RouterState {
         }
 
         final requiresUpdate =
-            ref.read(appConfigProvierProvider).asData?.value.isUpdate == true;
+            ref.read(appConfigProvider).asData?.value.isUpdate == true;
         if (requiresUpdate) {
           return path == NoticeRoute.path ? null : NoticeRoute.path;
         }
@@ -50,7 +50,7 @@ class RouterState extends _$RouterState {
     );
 
     ref.listen(userAuthProvider, (_, _) => router.refresh());
-    ref.listen(appConfigProvierProvider, (_, _) => router.refresh());
+    ref.listen(appConfigProvider, (_, _) => router.refresh());
     ref.listen(splashAnimationProvider, (_, _) => router.refresh());
     ref.onDispose(router.dispose);
 

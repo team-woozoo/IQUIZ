@@ -1,4 +1,14 @@
-part of 'profile_page.dart';
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/app/router/router.dart';
+import 'package:iquiz/core/constants/app_color.dart';
+import 'package:iquiz/features/learning_profile/repositories/entities/weak_concept_entity.dart';
+import 'package:iquiz/presentation/pages/home/providers/my_weak_concepts_provider.dart';
+import 'package:iquiz/presentation/pages/profile/providers/my_cognitive_type_scores_provider.dart';
+import 'package:iquiz/presentation/providers/user/user_auth_provider.dart';
 
 mixin class ProfileEvent {
   /// 중복 요청을 막으며 로그아웃하고 인증 정보 삭제 실패 시 안내 메시지를 표시
@@ -46,15 +56,17 @@ mixin class ProfileEvent {
       ref.invalidate(myWeakConceptsProvider);
 
   /// 맞춤 퀴즈를 만들 약한 개념을 선택하는 하단 시트를 표시
-  Future<void> onWeakConceptsTapped(BuildContext context) =>
-      showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        useSafeArea: true,
-        isScrollControlled: true,
-        backgroundColor: AppColor.white,
-        builder: (_) => const _ProfileWeakConceptsSheet(),
-      );
+  Future<void> onWeakConceptsTapped(
+    BuildContext context, {
+    required WidgetBuilder buildSheet,
+  }) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    useSafeArea: true,
+    isScrollControlled: true,
+    backgroundColor: AppColor.white,
+    builder: buildSheet,
+  );
 
   /// 약한 개념 선택 시트를 닫고 [concept]의 ID와 이름으로 맞춤 퀴즈 생성 화면을 표시
   void onWeakConceptTapped(BuildContext context, WeakConceptEntity concept) {

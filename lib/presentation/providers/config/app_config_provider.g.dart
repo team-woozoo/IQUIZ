@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'app_config_provier.dart';
+part of 'app_config_provider.dart';
 
 // **************************************************************************
 // RiverpodGenerator
@@ -9,33 +9,33 @@ part of 'app_config_provier.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
-@ProviderFor(AppConfigProvier)
-final appConfigProvierProvider = AppConfigProvierProvider._();
+@ProviderFor(AppConfig)
+final appConfigProvider = AppConfigProvider._();
 
-final class AppConfigProvierProvider
-    extends $StreamNotifierProvider<AppConfigProvier, ConfigEntity> {
-  AppConfigProvierProvider._()
+final class AppConfigProvider
+    extends $StreamNotifierProvider<AppConfig, ConfigEntity> {
+  AppConfigProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'appConfigProvierProvider',
+        name: r'appConfigProvider',
         isAutoDispose: false,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$appConfigProvierHash();
+  String debugGetCreateSourceHash() => _$appConfigHash();
 
   @$internal
   @override
-  AppConfigProvier create() => AppConfigProvier();
+  AppConfig create() => AppConfig();
 }
 
-String _$appConfigProvierHash() => r'cb890a6218ae3270f787bd2a28ebd460e1eae786';
+String _$appConfigHash() => r'd5728b228abb33d07d9263c93e3c4407e01d037e';
 
-abstract class _$AppConfigProvier extends $StreamNotifier<ConfigEntity> {
+abstract class _$AppConfig extends $StreamNotifier<ConfigEntity> {
   Stream<ConfigEntity> build();
   @$mustCallSuper
   @override

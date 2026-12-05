@@ -2,16 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:iquiz/app/di/auth/auth.dart';
 import 'package:iquiz/app/router/router.dart';
 import 'package:iquiz/app/style/app_text_style.dart';
 import 'package:iquiz/core/constants/app_color.dart';
-import 'package:iquiz/core/logger/log.dart';
+import 'package:iquiz/presentation/pages/sign_up/sign_up_event.dart';
+import 'package:iquiz/presentation/pages/sign_up/sign_up_state.dart';
 import 'package:iquiz/presentation/widgets/auth/auth_form.dart';
 import 'package:iquiz/presentation/widgets/base_page.dart';
 
-part 'sign_up_state.dart';
-part 'sign_up_event.dart';
 part 'widgets/sign_up_fields.p.dart';
 part 'widgets/sign_up_actions.p.dart';
 

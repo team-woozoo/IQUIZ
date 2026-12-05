@@ -1,4 +1,7 @@
-part of 'quiz_result_page.dart';
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iquiz/app/router/router.dart';
+import 'package:iquiz/presentation/pages/home/home_navigation.dart';
 
 mixin class QuizResultEvent {
   /// 이전 풀이 화면에 다시 풀기 결과를 반환하며 닫기

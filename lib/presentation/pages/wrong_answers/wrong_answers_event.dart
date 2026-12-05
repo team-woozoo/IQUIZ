@@ -1,17 +1,12 @@
-part of 'wrong_answers_page.dart';
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/app/router/router.dart';
+import 'package:iquiz/features/quiz/repositories/entities/wrong_answer_entity.dart';
+import 'package:iquiz/presentation/pages/wrong_answers/providers/my_wrong_answers_provider.dart';
 
 mixin class WrongAnswersEvent {
   /// 미해결 오답 목록을 무효화해 조회를 다시 시도
   void onRetry(WidgetRef ref) => ref.invalidate(myWrongAnswersProvider);
-
-  /// 검색창의 표시 상태를 전환하고 닫을 때 [search]의 검색어를 초기화
-  void onSearchToggled(
-    ValueNotifier<bool> searchOpen,
-    TextEditingController search,
-  ) {
-    searchOpen.value = !searchOpen.value;
-    if (!searchOpen.value) search.clear();
-  }
 
   /// 오답노트에서 학습 자료 업로드 화면으로 이동
   Future<void> onUploadTapped(BuildContext context) =>

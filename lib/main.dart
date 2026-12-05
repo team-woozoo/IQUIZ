@@ -10,10 +10,10 @@ import 'package:iquiz/core/services/app_size.dart';
 final globalContainer = ProviderContainer(observers: [const LogObserver()]);
 Future<void> main() async {
   await Flavor.instance.setup(Environment.dev);
-  runapp();
+  startApp();
 }
 
-void runapp() {
+void startApp() {
   runApp(
     UncontrolledProviderScope(container: globalContainer, child: const App()),
   );

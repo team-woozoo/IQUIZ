@@ -1,4 +1,10 @@
-part of 'sign_in_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:iquiz/app/router/router.dart';
+import 'package:iquiz/core/logger/log.dart';
+import 'package:iquiz/presentation/pages/sign_in/sign_in_state.dart';
+import 'package:iquiz/presentation/providers/user/user_auth_provider.dart';
 
 mixin class SignInEvent {
   /// [form]을 검증한 뒤 입력한 계정으로 로그인하고 실패하면 폼의 오류 상태를 갱신

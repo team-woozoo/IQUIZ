@@ -41,7 +41,7 @@ final class DetectForceUpdateProvider
   }
 }
 
-String _$detectForceUpdateHash() => r'57f1a735126b904ae984120c53abbe0ec8e61c42';
+String _$detectForceUpdateHash() => r'6230ae60da9a35d748f6477b2efc0a4938274fdf';
 
 abstract class _$DetectForceUpdate extends $Notifier<void> {
   void build();

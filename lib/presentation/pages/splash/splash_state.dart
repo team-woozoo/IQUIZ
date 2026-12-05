@@ -1,4 +1,9 @@
-part of 'splash_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
+import 'package:hooks_riverpod/misc.dart' show ProviderException;
+import 'package:iquiz/presentation/pages/splash/providers/splash_animation.dart';
+import 'package:iquiz/presentation/providers/user/user_auth_provider.dart';
 
 mixin class SplashState {
   /// 스플래시 애니메이션이 끝났고 앱 초기화가 실패했는지 구독해 오류 화면 표시 여부를 반환

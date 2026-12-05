@@ -8,15 +8,15 @@ part of 'splash_animation.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// 앱 시작 시 스플래시 애니메이션을 한 번 재생했는지 공유한다.
+/// 앱 시작 시 스플래시 애니메이션을 한 번 재생했는지 공유
 
 @ProviderFor(SplashAnimation)
 final splashAnimationProvider = SplashAnimationProvider._();
 
-/// 앱 시작 시 스플래시 애니메이션을 한 번 재생했는지 공유한다.
+/// 앱 시작 시 스플래시 애니메이션을 한 번 재생했는지 공유
 final class SplashAnimationProvider
     extends $NotifierProvider<SplashAnimation, bool> {
-  /// 앱 시작 시 스플래시 애니메이션을 한 번 재생했는지 공유한다.
+  /// 앱 시작 시 스플래시 애니메이션을 한 번 재생했는지 공유
   SplashAnimationProvider._()
     : super(
         from: null,
@@ -46,7 +46,7 @@ final class SplashAnimationProvider
 
 String _$splashAnimationHash() => r'1259e98bd5d895bd26f860e96c9ad3735d1bcb65';
 
-/// 앱 시작 시 스플래시 애니메이션을 한 번 재생했는지 공유한다.
+/// 앱 시작 시 스플래시 애니메이션을 한 번 재생했는지 공유
 
 abstract class _$SplashAnimation extends $Notifier<bool> {
   bool build();

@@ -2,7 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:iquiz/app/network/app_dio.dart';
 import 'package:iquiz/core/helper/future_extension.dart';
 import 'package:iquiz/core/helper/sse_extension.dart';
-import 'package:iquiz/core/helper/stream_extenstion.dart';
+import 'package:iquiz/core/helper/stream_extension.dart';
 import 'package:iquiz/features/quiz/data_source/remote/enums/quiz_job_status.enum.dart';
 import 'package:iquiz/features/quiz/data_source/remote/models/material_concept_model.dart';
 import 'package:iquiz/features/quiz/data_source/remote/models/material_upload_result_model.dart';
